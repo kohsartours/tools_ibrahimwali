@@ -1,0 +1,350 @@
+LIVE WORKSHOP EXAMPLES
+All example records are fictional. Each request contains its own needed input.
+
+
+5 · One task. Many kinds of input. · Example 1
+
+Use this fictional meeting transcript. Extract decisions, actions, owners and due dates into a table. Mark unclear words [CHECK AUDIO] and missing dates [TO CONFIRM]. Do not infer agreement.
+
+Fictional demo input:
+Fictional meeting, 8 December 2026: Registrar will update the transcript checklist by 11 December 2026. Finance will check fee wording by 12 December 2026. Online payment was discussed; no decision was made. No policy change or spending was approved.
+
+8 · Give AI a working brief · Example 1
+
+Act as a CS lecturer. Plan a 20-minute Python for-loop lesson for first-year beginners. Use printing numbers 1 to 5 as the example. Include timings, one practice task, expected output and one common mistake. Avoid advanced syntax.
+
+9 · Let AI interview you first · Example 1
+
+Make a Python lesson.
+
+9 · Let AI interview you first · Example 2
+
+Before making a Python lesson, ask me three questions: what students already know, lesson duration and the skill they should demonstrate. Ask one at a time.
+
+10 · Refine with a testable instruction · Example 1
+
+Improve this notice.
+
+Fictional demo input:
+Fictional notice: The Python lab moves from Room A to Room B on 12 December 2026 at 10:00. Students must bring laptops. Signatory and reference number are unknown. This is a draft, not an official notice.
+
+10 · Refine with a testable instruction · Example 2
+
+Rewrite this notice in 60 words or fewer. Put the room change first. Preserve the date and time. Keep unknown reference and signatory as [TO CONFIRM].
+
+Fictional demo input:
+Fictional notice: The Python lab moves from Room A to Room B on 12 December 2026 at 10:00. Students must bring laptops. Signatory and reference number are unknown. This is a draft, not an official notice.
+
+11 · Ground the answer in a source · Example 1
+
+Using only these library rules, answer: (1) How many books may a student borrow? (2) What is the late-return fine? Cite the rule for each answer. If a fact is missing, say “Not stated.”
+
+Fictional demo input:
+Fictional library rules: Rule 1: Students may borrow two books for seven days. Rule 2: Renewal is allowed once if no other student has reserved the book. No fine amount is stated.
+
+12 · Specify the shape of the answer · Example 1
+
+Turn these notes into a table: Action | Owner | Due date. List undecided matters separately. Do not turn discussion into approval.
+
+Fictional demo input:
+Fictional meeting, 8 December 2026: Registrar will update the transcript checklist by 11 December 2026. Finance will check fee wording by 12 December 2026. Online payment was discussed; no decision was made. No policy change or spending was approved.
+
+13 · Save instructions you can reuse · Example 1
+
+Use my reusable rules: plain English; under 100 words; action and deadline first; do not invent details; finish “Draft for review.” Now draft a notice from the facts below.
+
+Fictional demo input:
+Fictional notice: The Python lab moves from Room A to Room B on 12 December 2026 at 10:00. Students must bring laptops. Signatory and reference number are unknown. This is a draft, not an official notice.
+
+14 · Speak naturally. Confirm precisely. · Example 1
+
+ایک اچھا نوٹس بنا دیں۔
+
+Fictional demo input:
+Fictional notice: The Python lab moves from Room A to Room B on 12 December 2026 at 10:00. Students must bring laptops. Signatory and reference number are unknown. This is a draft, not an official notice.
+
+14 · Speak naturally. Confirm precisely. · Example 2
+
+Draft an English notice from my Urdu-English brief. First repeat the room, date and time for confirmation. Keep missing details visible. Do not send.
+
+Fictional demo input:
+Fictional notice: The Python lab moves from Room A to Room B on 12 December 2026 at 10:00. Students must bring laptops. Signatory and reference number are unknown. This is a draft, not an official notice.
+
+14 · Speak naturally. Confirm precisely. · Example 3
+
+Use these facts as a voice-prompt demonstration. Repeat back names, date, time and action before drafting a notice. Keep the reference and signatory [TO CONFIRM].
+
+Fictional demo input:
+Fictional notice: The Python lab moves from Room A to Room B on 12 December 2026 at 10:00. Students must bring laptops. Signatory and reference number are unknown. This is a draft, not an official notice.
+
+17 · A circular that keeps the gaps visible · Example 1
+
+Draft a faculty circular using only these fictional facts: examinations move from 14 to 18 December; revised schedules are due 10 December. Year, reference, issue date and signatory are unknown. Mark them [TO CONFIRM]. Notify students only after approval. Return an editable draft and checks.
+
+18 · From SOP to Word and PDF · Example 1
+
+Using only the supplied approved transcript procedure, create a draft SOP with purpose, scope, roles, numbered steps, required records, exceptions and approval fields. Cite each source section. Mark gaps [TO CONFIRM]. If file tools are enabled, export editable DOCX and PDF; otherwise provide structured content.
+
+Fictional demo input:
+Transcript procedure: Registrar receives a request, checks the document list and records missing items. Office head approves the completed draft before issue. No fee or turnaround time is stated.
+
+19 · Build a spreadsheet you can explain · Example 1
+
+Using this fictional leave table, suggest an Excel balance formula in D2: entitlement in B2 minus used days in C2. Flag blanks, text, negative usage and usage above entitlement. Do not replace unknown values with zero. Explain how to test the formula and reconcile totals.
+
+Fictional demo input:
+Employee_ID,Entitled_days,Used_days
+E001,24,8
+E002,24,18
+E003,24,12
+
+20 · A chart is only as good as its denominator · Example 1
+
+Analyze this fictional admissions table. Compute enrolled ÷ applications by department and overall. Check missing values, duplicates and denominators. Return a table, a labeled enrollment bar chart and three observations. Do not infer causes. Overall: 300 ÷ 600 = 50%.
+
+Fictional demo input:
+Department,Applications,Enrolled
+Computing,240,120
+Business,200,100
+Education,160,80
+
+22 · One meeting. Three useful artifacts. · Example 1
+
+From these notes, prepare (1) Word-ready minutes, (2) a CSV action tracker and (3) a follow-up email draft. Keep owners and dates consistent. Do not invent approval or send anything.
+
+Fictional demo input:
+Fictional meeting, 8 December 2026: Registrar will update the transcript checklist by 11 December 2026. Finance will check fee wording by 12 December 2026. Online payment was discussed; no decision was made. No policy change or spending was approved.
+
+23 · Share the minimum authorized data · Example 1
+
+Transform this authorized dataset into a minimal teaching sample: remove direct identifiers, generalize rare categories, shift nonessential dates and review small groups for re-identification risk. Report every transformation. Do not claim anonymity is guaranteed.
+
+Fictional demo input:
+Invented row: Name=Person A; ID=E001; department=Computing; job=only lab technician; absence date=8 December 2026; reason=medical. Explain why removing only the name may leave an identifiable person. Generalize department, dates and role, and remove medical detail.
+
+26 · A complete 16-week course outline · Example 1
+
+Create a 16-week Python course plan. For each week give topic, learning outcome, a beginner activity and assessment evidence. Use the course details below; keep week 8 midterm, week 15 project and week 16 final.
+
+Fictional demo input:
+First-year Programming Fundamentals with Python. 16 weeks, 3 contact hours per week (48 total). CLO1: trace variables, conditions and loops. CLO2: write functions using lists and dictionaries. CLO3: test and debug a small program. Midterm in week 8; project in week 15; final in week 16. PLO-A: problem solving; PLO-B: programming practice (fictional labels for demo).
+
+27 · Make learning outcomes observable · Example 1
+
+Understand Python loops.
+
+27 · Make learning outcomes observable · Example 2
+
+Write a function that totals a list using a loop. Test [2,4,6] → 12 and [] → 0. Explain each step.
+
+27 · Make learning outcomes observable · Example 3
+
+Map the three Python CLOs below to the two supplied PLOs. Explain each link and name one assessment artifact. Do not map every CLO to every PLO.
+
+Fictional demo input:
+First-year Programming Fundamentals with Python. 16 weeks, 3 contact hours per week (48 total). CLO1: trace variables, conditions and loops. CLO2: write functions using lists and dictionaries. CLO3: test and debug a small program. Midterm in week 8; project in week 15; final in week 16. PLO-A: problem solving; PLO-B: programming practice (fictional labels for demo).
+
+28 · Prepare the lesson, then the activity · Example 1
+
+Create this beginner Python lesson with worked code, expected outputs, one practice problem and a misconception check. Use timings 5+10+20+10+5 minutes. Include a written alternative to an oral explanation.
+
+Fictional demo input:
+First-year Programming Fundamentals with Python. 16 weeks, 3 contact hours per week (48 total). CLO1: trace variables, conditions and loops. CLO2: write functions using lists and dictionaries. CLO3: test and debug a small program. Midterm in week 8; project in week 15; final in week 16. PLO-A: problem solving; PLO-B: programming practice (fictional labels for demo).
+
+29 · Research support with traceable evidence · Example 1
+
+For the question “Do code-tracing activities help first-year students understand Python loops?”, suggest search terms and inclusion criteria. Give an empty evidence-table template. No papers are supplied: do not invent studies, references or findings.
+
+30 · An exam blueprint before exam questions · Example 1
+
+Draft a Python exam blueprint: A tracing 20 marks/20 min; B debugging 40/45; C function writing 40/55. Target easy/moderate/challenging = 30/50/20 marks across items. Map tasks to CLOs and give one sample question per section with a marking guide.
+
+Fictional demo input:
+First-year Programming Fundamentals with Python. 16 weeks, 3 contact hours per week (48 total). CLO1: trace variables, conditions and loops. CLO2: write functions using lists and dictionaries. CLO3: test and debug a small program. Midterm in week 8; project in week 15; final in week 16. PLO-A: problem solving; PLO-B: programming practice (fictional labels for demo).
+
+31 · Mark the reasoning you want to see · Example 1
+
+Create a 10-mark marking guide for sum_values(numbers): initialization 2, correct loop/return 4, tests 2, explanation 2. Show full/partial credit and common mistakes. Accept correct equivalent loop-based solutions. Include a model answer.
+
+36 · Redesign the task: Business + Economics · Example 1
+
+Write a 1,500-word marketing plan.
+
+Fictional demo input:
+Fictional retailer budget PKR 50000. Compare online adverts and campus flyers. Economics CSV: Item,Weight,BasePrice,NewPrice
+Rice,0.5,100,120
+Milk,0.5,200,220. Weighted price-relative index=115, base=100. These data do not establish causes.
+
+36 · Redesign the task: Business + Economics · Example 2
+
+For a fictional Karachi retailer, compare two channel plans using a supplied budget. Submit a decision matrix, a critique of an AI draft and a 3-minute defense.
+
+Fictional demo input:
+Fictional retailer budget PKR 50000. Compare online adverts and campus flyers. Economics CSV: Item,Weight,BasePrice,NewPrice
+Rice,0.5,100,120
+Milk,0.5,200,220. Weighted price-relative index=115, base=100. These data do not establish causes.
+
+36 · Redesign the task: Business + Economics · Example 3
+
+Explain inflation and its causes.
+
+Fictional demo input:
+Fictional retailer budget PKR 50000. Compare online adverts and campus flyers. Economics CSV: Item,Weight,BasePrice,NewPrice
+Rice,0.5,100,120
+Milk,0.5,200,220. Weighted price-relative index=115, base=100. These data do not establish causes.
+
+36 · Redesign the task: Business + Economics · Example 4
+
+Analyze a supplied fictional price basket. Calculate a weighted index, test a changed assumption and distinguish observed price changes from causal claims. Defend one calculation.
+
+Fictional demo input:
+Fictional retailer budget PKR 50000. Compare online adverts and campus flyers. Economics CSV: Item,Weight,BasePrice,NewPrice
+Rice,0.5,100,120
+Milk,0.5,200,220. Weighted price-relative index=115, base=100. These data do not establish causes.
+
+36 · Redesign the task: Business + Economics · Example 5
+
+Redesign this assignment for observable learning. Require a local or fictional case, source evidence, a process checkpoint, a transfer question and an AI-use disclosure. Keep workload realistic and include an accessible alternative.
+
+Fictional demo input:
+Fictional retailer budget PKR 50000. Compare online adverts and campus flyers. Economics CSV: Item,Weight,BasePrice,NewPrice
+Rice,0.5,100,120
+Milk,0.5,200,220. Weighted price-relative index=115, base=100. These data do not establish causes.
+
+37 · Redesign the task: CS + English · Example 1
+
+Build a to-do application.
+
+Fictional demo input:
+CS starter function: def sum_values(numbers):
+    total=0
+    for n in numbers:
+        total=n
+    return total
+Expected: [2,4,6] gives 12 and [] gives 0. Original English teaching passage: At dawn the empty station held its breath. Sara folded the ticket but did not leave. Compare hesitation and hope using textual evidence.
+
+37 · Redesign the task: CS + English · Example 2
+
+Implement one feature in a supplied starter app. Submit tests for an edge case, a diff, an AI assistance log and a walkthrough explaining a bug and the fix.
+
+Fictional demo input:
+CS starter function: def sum_values(numbers):
+    total=0
+    for n in numbers:
+        total=n
+    return total
+Expected: [2,4,6] gives 12 and [] gives 0. Original English teaching passage: At dawn the empty station held its breath. Sara folded the ticket but did not leave. Compare hesitation and hope using textual evidence.
+
+37 · Redesign the task: CS + English · Example 3
+
+Write an essay on a novel’s theme.
+
+Fictional demo input:
+CS starter function: def sum_values(numbers):
+    total=0
+    for n in numbers:
+        total=n
+    return total
+Expected: [2,4,6] gives 12 and [] gives 0. Original English teaching passage: At dawn the empty station held its breath. Sara folded the ticket but did not leave. Compare hesitation and hope using textual evidence.
+
+37 · Redesign the task: CS + English · Example 4
+
+Compare two close readings of a supplied passage, annotate textual evidence and critique an AI interpretation. Submit draft checkpoints and a short commentary on revision choices.
+
+Fictional demo input:
+CS starter function: def sum_values(numbers):
+    total=0
+    for n in numbers:
+        total=n
+    return total
+Expected: [2,4,6] gives 12 and [] gives 0. Original English teaching passage: At dawn the empty station held its breath. Sara folded the ticket but did not leave. Compare hesitation and hope using textual evidence.
+
+38 · Research Methodology: defend the method · Example 1
+
+Submit a research proposal on any topic.
+
+Fictional demo input:
+Question: Do code-tracing activities help first-year students understand Python loops? Fictional setting: one beginner class and two sessions. No data, consent or ethics approval has been collected.
+
+38 · Research Methodology: defend the method · Example 2
+
+For a supplied research question, justify sampling and instrument choices. Submit a search log, verified evidence matrix, instrument pilot notes, ethics considerations and an oral or written defense of one trade-off.
+
+Fictional demo input:
+Question: Do code-tracing activities help first-year students understand Python loops? Fictional setting: one beginner class and two sessions. No data, consent or ethics approval has been collected.
+
+38 · Research Methodology: defend the method · Example 3
+
+Act as a research-methods tutor. Ask me to justify my research question, sampling frame and measurement choice one at a time. Challenge unsupported assumptions. Do not invent participant data, ethics approval or references. Help me identify what needs supervisor review.
+
+Fictional demo input:
+Question: Do code-tracing activities help first-year students understand Python loops? Fictional setting: one beginner class and two sessions. No data, consent or ethics approval has been collected.
+
+39 · Use AI to ask better questions · Example 1
+
+Be my Socratic Python tutor. I am learning to total a list with a loop. Ask one question at a time and wait for my answer. Start with “What should total equal before the loop?” Give hints, not the full code. Finish with [3,5] and an empty-list test.
+
+40 · Reward evidence. Require disclosure. · Example 1
+
+AI-use disclosure: I used [tool/version/date] for [specific permitted tasks]. I retained responsibility for [analysis/writing]. I checked [claims, sources, calculations]. I changed or rejected [examples]. My process evidence is [files/log]. I did not upload restricted data.
+
+Fictional demo input:
+A student used ChatGPT on 8 December 2026 to explain a Python error, rewrote the loop themselves, tested [2,4,6] and [], and rejected an AI suggestion using an untaught library. No student data was uploaded. Write a disclosure from these facts.
+
+44 · Workflow 01 · monthly management report · Example 1
+
+Create a one-page monthly report from the department updates below. Separate verified figures, calculated variances and missing evidence. Include owners for follow-up. Do not invent causes or approve release.
+
+Fictional demo input:
+Registrar: 300 enrolled; 12 transcript requests. HR: 24 staff; 2 vacancies. Finance: budget PKR 100000; actual PKR 92000. QEC: student-feedback evidence missing.
+
+45 · Workflow 02 · university event · Example 1
+
+Prepare an event checklist, budget check and invitation draft from this fictional brief. Mark unconfirmed commitments and require event-owner approval before sending or spending.
+
+Fictional demo input:
+Computing seminar: 100 participants, Hall A capacity 120, 10 January 2027 10:00–12:00; no calendar clash. Budget PKR 50000. Estimated refreshments 20000, AV 10000, print 5000. Administration checks AV; HR provides 2 desk staff; Admissions drafts invitations; QEC drafts feedback form.
+
+49 · A1 · reusable prompt library · Example 1
+
+CIRCULAR: From the approved brief, draft a one-page notice with audience, action, deadline and signatory placeholders. Preserve facts; flag missing fields; provide a review checklist. Do not issue.
+
+Fictional demo input:
+First-year Programming Fundamentals with Python. 16 weeks, 3 contact hours per week (48 total). CLO1: trace variables, conditions and loops. CLO2: write functions using lists and dictionaries. CLO3: test and debug a small program. Midterm in week 8; project in week 15; final in week 16. PLO-A: problem solving; PLO-B: programming practice (fictional labels for demo).
+Notice: Fictional notice: The Python lab moves from Room A to Room B on 12 December 2026 at 10:00. Students must bring laptops. Signatory and reference number are unknown. This is a draft, not an official notice.
+Feedback sample: student uses total=n so their function returns the last list item. Rubric: initialization 2, loop/return 4, tests 2, explanation 2.
+
+49 · A1 · reusable prompt library · Example 2
+
+COURSE PLAN: From approved CLOs and contact hours, map every week to topic, activity and evidence. Check workload, accessibility and assessments. Do not invent required readings.
+
+Fictional demo input:
+First-year Programming Fundamentals with Python. 16 weeks, 3 contact hours per week (48 total). CLO1: trace variables, conditions and loops. CLO2: write functions using lists and dictionaries. CLO3: test and debug a small program. Midterm in week 8; project in week 15; final in week 16. PLO-A: problem solving; PLO-B: programming practice (fictional labels for demo).
+Notice: Fictional notice: The Python lab moves from Room A to Room B on 12 December 2026 at 10:00. Students must bring laptops. Signatory and reference number are unknown. This is a draft, not an official notice.
+Feedback sample: student uses total=n so their function returns the last list item. Rubric: initialization 2, loop/return 4, tests 2, explanation 2.
+
+49 · A1 · reusable prompt library · Example 3
+
+FEEDBACK: Using the published rubric and this authorized anonymized extract, identify two strengths, one evidence-based improvement and one question. Do not rewrite the submission or assign the final grade.
+
+Fictional demo input:
+First-year Programming Fundamentals with Python. 16 weeks, 3 contact hours per week (48 total). CLO1: trace variables, conditions and loops. CLO2: write functions using lists and dictionaries. CLO3: test and debug a small program. Midterm in week 8; project in week 15; final in week 16. PLO-A: problem solving; PLO-B: programming practice (fictional labels for demo).
+Notice: Fictional notice: The Python lab moves from Room A to Room B on 12 December 2026 at 10:00. Students must bring laptops. Signatory and reference number are unknown. This is a draft, not an official notice.
+Feedback sample: student uses total=n so their function returns the last list item. Rubric: initialization 2, loop/return 4, tests 2, explanation 2.
+
+50 · A2 · a spreadsheet safety check · Example 1
+
+Review this authorized workbook schema. Identify units, period, unique key, blanks and duplicates. Propose formulas with cell references. Give three normal tests and two edge cases. Reconcile row results and control totals. Separate observations from causal explanations.
+
+Fictional demo input:
+Employee_ID,Entitled_days,Used_days
+E001,24,8
+E002,24,18
+E003,24,12
+
+51 · A3 · assessment redesign checklist · Example 1
+
+Review this proposed assessment for evidence of independent learning, clarity of AI boundaries, accessibility, workload and marking fairness. Suggest one improvement for each issue. Do not invent institutional rules or sanctions.
+
+Fictional demo input:
+Task: first-year Python students write sum_values with a loop. AI may explain errors but cannot write submitted code. Submit code, two tests and an AI-use statement. Rubric method 50%, tests 30%, explanation 20%.

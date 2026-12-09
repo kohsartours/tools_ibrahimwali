@@ -28,9 +28,15 @@ const website = {
   "@id": BASE + "/#website",
   url: BASE + "/",
   name: "Ibrahim Tools",
-  description: "Free browser tools for images, writing, developers, and SEO.",
+  description:
+    "Free browser tools and AI prompt templates for images, writing, developers, teaching, and SEO.",
   inLanguage: "en",
   publisher: { "@id": author["@id"] },
+  potentialAction: {
+    "@type": "SearchAction",
+    target: BASE + "/search?q={search_term_string}",
+    "query-input": "required name=search_term_string",
+  },
 };
 const template = fs.readFileSync(path.join(dist, "index.html"), "utf8");
 const escape = (s) =>
@@ -74,14 +80,32 @@ function graph(page) {
       name: tool.shortName,
       url,
       description: tool.description,
-      applicationCategory: "UtilitiesApplication",
+      applicationCategory:
+        tool.category === "ai" ? "EducationalApplication" : "UtilitiesApplication",
       operatingSystem: "Web browser",
       browserRequirements:
-        "JavaScript required; modern browser with Canvas and Web Crypto support.",
+        tool.category === "ai"
+          ? "JavaScript required; opens external AI assistants in a new tab."
+          : "JavaScript required; modern browser with Canvas and Web Crypto support.",
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       creator: { "@id": author["@id"] },
       featureList: tool.benefits,
+      keywords: tool.keywords,
     });
+    if (tool.howTo?.length) {
+      objects.push({
+        "@type": "HowTo",
+        "@id": url + "#howto",
+        name: `How to use ${tool.shortName}`,
+        description: tool.tagline,
+        step: tool.howTo.map((text, i) => ({
+          "@type": "HowToStep",
+          position: i + 1,
+          name: `Step ${i + 1}`,
+          text,
+        })),
+      });
+    }
   } else if (guide) {
     crumbs.push(
       { name: "Guides", url: BASE + "/blog" },
@@ -143,14 +167,18 @@ function graph(page) {
 function head(page) {
   const canonical = BASE + page.path;
   const verification = process.env.GOOGLE_SITE_VERIFICATION;
+  const tool = TOOLS.find((t) => page.path === "/" + t.slug);
+  const isArticle = page.path.startsWith("/blog/");
   return `<title>${escape(page.title)}</title>
 ${verification ? `<meta name="google-site-verification" content="${escape(verification)}"/>` : ""}
 <link rel="alternate" type="application/rss+xml" title="Ibrahim Tools Guides" href="/feed.xml"/>
 <meta name="description" content="${escape(page.description)}"/>
-<meta name="robots" content="${page.noindex ? "noindex,follow" : "index,follow,max-image-preview:large"}"/>
+${page.keywords || tool?.keywords ? `<meta name="keywords" content="${escape(page.keywords || tool.keywords)}"/>` : ""}
+<meta name="author" content="Muhammad Ibrahim"/>
+<meta name="robots" content="${page.noindex ? "noindex,follow" : "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"}"/>
 <link rel="canonical" href="${canonical}"/>
 <link rel="alternate" type="text/markdown" href="${canonical === "https://tools.ibrahimwali.com/" ? BASE + "/index" : canonical}.md"/>
-<meta property="og:type" content="${page.path.startsWith("/blog/") ? "article" : "website"}"/>
+<meta property="og:type" content="${isArticle ? "article" : "website"}"/>
 <meta property="og:title" content="${escape(page.title)}"/>
 <meta property="og:description" content="${escape(page.description)}"/>
 <meta property="og:url" content="${canonical}"/>
@@ -158,10 +186,11 @@ ${verification ? `<meta name="google-site-verification" content="${escape(verifi
 <meta property="og:locale" content="en_US"/>
 <meta property="og:image" content="${BASE}/og-image.png"/>
 <meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/>
-<meta property="og:image:alt" content="Ibrahim Tools — free tools for everyday work"/>
-<meta name="twitter:card" content="summary_large_image"/><meta name="twitter:site" content="@iamibrahimwali"/>
+<meta property="og:image:alt" content="Ibrahim Tools — free tools and AI prompts for everyday work"/>
+${isArticle ? `<meta property="article:published_time" content="${CONTENT_DATE}"/><meta property="article:modified_time" content="${CONTENT_DATE}"/><meta property="article:author" content="Muhammad Ibrahim"/>` : ""}
+<meta name="twitter:card" content="summary_large_image"/><meta name="twitter:site" content="@iamibrahimwali"/><meta name="twitter:creator" content="@iamibrahimwali"/>
 <meta name="twitter:title" content="${escape(page.title)}"/><meta name="twitter:description" content="${escape(page.description)}"/>
-<meta name="twitter:image" content="${BASE}/og-image.png"/>
+<meta name="twitter:image" content="${BASE}/og-image.png"/><meta name="twitter:image:alt" content="Ibrahim Tools — free tools and AI prompts"/>
 <script type="application/ld+json">${json(graph(page))}</script>`;
 }
 function markdown(page) {
@@ -177,7 +206,7 @@ function markdown(page) {
         .join("\n\n") +
       `\n\n[Open ${TOOLS.find((t) => t.slug === guide.toolSlug).shortName}](${BASE}/${guide.toolSlug})`;
   } else if (page.path === "/privacy") {
-    body += `## Processing\n\nFiles, text, dates, and generated results stay in browser memory. No uploads, accounts, or advertising scripts are included. Google Analytics and Microsoft Clarity load only after analytics consent, which can be changed in Cookie settings. Tool workspaces are masked for recordings. Favorites, recent tool slugs, and theme preferences use localStorage; clear them on the privacy page. Hosting infrastructure can log requests. External AI services receive only the prepared public page question and have their own privacy policies. Contact: connect@ibrahimwali.com.\n`;
+    body += `## Processing\n\nFiles, text, dates, AI prompt placeholders, and generated results stay in browser memory until you copy them or open an external assistant. No uploads, accounts, or advertising scripts are included. Google Analytics and Microsoft Clarity load only after analytics consent, which can be changed in Cookie settings. Tool workspaces are masked for recordings. Favorites, recent tool slugs, and theme preferences use localStorage; clear them on the privacy page. Hosting infrastructure can log requests. Ask AI sends only the public page title and URL. AI Prompt “Open” buttons send the filled prompt to ChatGPT, Claude, Grok, Perplexity, or another chosen provider. Contact: connect@ibrahimwali.com.\n`;
   } else if (page.path === "/about") {
     body += `## Developer\n\nMuhammad Ibrahim is a technology executive, founder, and builder with 15+ years in software and technology. His work focuses on blockchain, real-world assets, and AI infrastructure. Portfolio: https://ibrahimwali.com. Contact: connect@ibrahimwali.com.\n`;
   } else if (page.path === "/blog") {
@@ -228,9 +257,9 @@ fs.writeFileSync(
 );
 fs.writeFileSync(
   path.join(dist, "robots.txt"),
-  `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n\n# Human and AI-readable documentation: ${BASE}/llms.txt\n`,
+  `User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\nUser-agent: Google-Extended\nAllow: /\n\nUser-agent: anthropic-ai\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Applebot-Extended\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n\n# Human and AI-readable documentation: ${BASE}/llms.txt\n`,
 );
-const llms = `# Ibrahim Tools\n\n> Free browser tools by Muhammad Ibrahim for images, writing, developers, and SEO. No account, uploads, or ads. Analytics is optional and consent-based. Tool inputs run locally in the visitor's browser.\n\nUse canonical pages for citations. Each tool has instructions, limitations, a guide, and related links. This file is a discovery aid, not a guarantee of inclusion in AI answers. Markdown companions are available at /{slug}.md and /blog/{slug}-guide.md.\n\n## Core\n\n- [Directory](${BASE}/): All tools.\n- [Guides](${BASE}/blog): Practical tool guides.\n- [Developer](${BASE}/about): Muhammad Ibrahim; [portfolio](https://ibrahimwali.com).\n- [Privacy](${BASE}/privacy): Browser storage and external AI links.\n- [Full documentation](${BASE}/llms-full.txt)\n- [Machine-readable search index](${BASE}/search-index.json)\n\n${Object.entries(
+const llms = `# Ibrahim Tools\n\n> Free browser tools and AI prompt templates by Muhammad Ibrahim for images, writing, developers, teaching, and SEO. No account or ads. Analytics is optional and consent-based. Utility tool inputs run locally. AI Prompt pages edit placeholders locally, then open ChatGPT, Claude, Grok, Perplexity, or another assistant with the filled prompt.\n\nUse canonical pages for citations. Each tool has instructions, limitations, a guide, and related links. This file is a discovery aid, not a guarantee of inclusion in AI answers. Markdown companions are available at /{slug}.md and /blog/{slug}-guide.md.\n\n## Core\n\n- [Directory](${BASE}/): All tools.\n- [AI Prompts](${BASE}/category/ai): Editable prompt templates with open-in-assistant buttons.\n- [Guides](${BASE}/blog): Practical tool guides.\n- [Developer](${BASE}/about): Muhammad Ibrahim; [portfolio](https://ibrahimwali.com).\n- [Privacy](${BASE}/privacy): Browser storage and external AI links.\n- [Full documentation](${BASE}/llms-full.txt)\n- [Machine-readable search index](${BASE}/search-index.json)\n\n${Object.entries(
   TOOL_CATEGORIES,
 )
   .map(

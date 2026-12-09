@@ -1,0 +1,17 @@
+{
+  "presentation": {
+    "count": 53,
+    "links": 47,
+    "issues": [],
+    "mobile": [],
+    "errors": []
+  },
+  "speakingGuide": {
+    "speakingScripts": 53,
+    "mobileOverflow": [],
+    "guideControls": "passed",
+    "askGPTPopup": "passed with encoded CSV; destination intercepted",
+    "copyFallback": "passed",
+    "javascriptErrors": []
+  }
+}

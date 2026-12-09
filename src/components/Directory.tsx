@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  Image,
   ArrowDown,
   ArrowRight,
   ArrowUpRight,
@@ -8,6 +7,7 @@ import {
   Clock3,
   Search,
   ShieldCheck,
+  Sparkles,
   Star,
 } from "lucide-react";
 import {
@@ -17,9 +17,15 @@ import {
   type ToolCategory,
   type ToolDefinition,
 } from "../data/tools";
+import {
+  AI_AUDIENCE_TAGS,
+  audienceLabel,
+  type AiAudienceTag,
+} from "../data/ai-prompts";
 import { GUIDES } from "../data/guides";
 import Breadcrumb from "./Breadcrumb";
 const nf = new Intl.NumberFormat("en-US");
+const AUDIENCE_TAG_IDS = Object.keys(AI_AUDIENCE_TAGS) as AiAudienceTag[];
 export default function Directory({
   path,
   category,
@@ -35,6 +41,7 @@ export default function Directory({
 }) {
   const [query, setQuery] = useState(""),
     [filter, setFilter] = useState<string>(category || "all"),
+    [audienceTag, setAudienceTag] = useState<string>("all"),
     [savedOnly, setSavedOnly] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -42,6 +49,8 @@ export default function Directory({
     setQuery(params.get("q") || "");
     const c = params.get("category");
     if (c && Object.hasOwn(TOOL_CATEGORIES, c)) setFilter(c);
+    const tag = params.get("tag");
+    if (tag && Object.hasOwn(AI_AUDIENCE_TAGS, tag)) setAudienceTag(tag);
     const handle = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
       if (
@@ -55,29 +64,52 @@ export default function Directory({
     document.addEventListener("keydown", handle);
     return () => document.removeEventListener("keydown", handle);
   }, []);
-  const update = (q: string, c: string) => {
-    setQuery(q);
-    setFilter(c);
+  const syncUrl = (q: string, c: string, tag: string) => {
     const params = new URLSearchParams();
     if (q) params.set("q", q);
     if (c !== "all" && !category) params.set("category", c);
+    if (tag !== "all" && (c === "ai" || category === "ai"))
+      params.set("tag", tag);
     history.replaceState(
       null,
       "",
       path + (params.size ? "?" + params.toString() : ""),
     );
   };
+  const update = (q: string, c: string) => {
+    const keepTag = c === "ai" || category === "ai";
+    const nextTag = keepTag ? audienceTag : "all";
+    setQuery(q);
+    setFilter(c);
+    if (!keepTag) setAudienceTag("all");
+    syncUrl(q, c, nextTag);
+  };
+  const updateTag = (tag: string) => {
+    setAudienceTag(tag);
+    const nextFilter =
+      category === "ai" ? "ai" : filter === "all" ? "ai" : filter;
+    if (filter !== "ai" && category !== "ai") setFilter("ai");
+    syncUrl(query, nextFilter, tag);
+  };
   const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const showingAi =
+    filter === "ai" || category === "ai" || audienceTag !== "all";
   const filtered = TOOLS.filter(
     (t) =>
       (filter === "all" || t.category === filter) &&
       (!savedOnly || favorites.includes(t.slug)) &&
+      (audienceTag === "all" ||
+        t.category !== "ai" ||
+        t.tags?.includes(audienceTag)) &&
       tokens.every((q) =>
-        `${t.shortName} ${t.description} ${t.keywords} ${TOOL_CATEGORIES[t.category].label}`
+        `${t.shortName} ${t.description} ${t.keywords} ${TOOL_CATEGORIES[t.category].label} ${(t.tags || []).map(audienceLabel).join(" ")}`
           .toLowerCase()
           .includes(q),
       ),
   );
+  const utilityTools = filtered.filter((t) => t.category !== "ai");
+  const aiTools = filtered.filter((t) => t.category === "ai");
+  const splitListing = filter === "all" && !category && audienceTag === "all";
   const guideMatches =
     path === "/search" && tokens.length
       ? GUIDES.filter((g) =>
@@ -102,7 +134,7 @@ export default function Directory({
             <p>
               Free tools for the things between the big things.
               <br className="desktop-break" />
-              Images, words, code, and everything around them.
+              Images, words, code, AI prompts, and everything around them.
             </p>
             <div className="hero-links">
               <a className="text-link" href="#all-tools">
@@ -115,24 +147,25 @@ export default function Directory({
             </div>
           </div>
           <aside className="featured-note">
-            <span className="eyebrow">The everyday kit / 01</span>
+            <span className="eyebrow">New / AI prompts</span>
             <div className="featured-icon">
-              <Image size={34} />
+              <Sparkles size={34} />
             </div>
             <h2>
-              A lighter image.
-              <br />A faster page.
+              Fill the brackets.
+              <br />
+              Open your AI.
             </h2>
             <p>
-              Resize, compress, and convert.
+              50+ editable prompts for images, decks, CSV, teaching, and more.
               <br />
-              No uploads in the process.
+              One click to ChatGPT, Claude, Grok, or Perplexity.
             </p>
-            <a className="button" href="/image-compressor">
-              Open image compressor <ArrowUpRight size={16} />
+            <a className="button" href="/category/ai">
+              Browse AI prompts <ArrowUpRight size={16} />
             </a>
             <div className="note-bottom">
-              <span>Free. Private. Ready.</span>
+              <span>Free. Editable. Ready.</span>
               <span className="live-dot" />
             </div>
           </aside>
@@ -192,7 +225,7 @@ export default function Directory({
             type="search"
             value={query}
             onChange={(e) => update(e.target.value, filter)}
-            placeholder="Try “compress image”, “JSON”, or “sitemap”…"
+            placeholder="Try “AI image prompt”, “JSON”, or “sitemap”…"
             autoComplete="off"
           />
           <kbd>
@@ -226,14 +259,78 @@ export default function Directory({
             Saved{favorites.length ? ` (${favorites.length})` : ""}
           </button>
         </div>
+        {showingAi && (
+          <div className="tag-filters" aria-label="Filter AI prompts by audience">
+            <span className="tag-filters-label">Best for</span>
+            <button
+              className={audienceTag === "all" ? "active" : ""}
+              aria-pressed={audienceTag === "all"}
+              onClick={() => updateTag("all")}
+            >
+              All audiences
+            </button>
+            {AUDIENCE_TAG_IDS.map((id) => (
+              <button
+                key={id}
+                className={audienceTag === id ? "active" : ""}
+                aria-pressed={audienceTag === id}
+                title={AI_AUDIENCE_TAGS[id].blurb}
+                onClick={() => updateTag(id)}
+              >
+                {AI_AUDIENCE_TAGS[id].label}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="result-label">
           <span aria-live="polite">
             {nf.format(filtered.length)} tools
             {query ? " matching your search" : ""}
+            {audienceTag !== "all"
+              ? ` · best for ${audienceLabel(audienceTag)}`
+              : ""}
           </span>
           <span>Built to be useful. Free to use.</span>
         </div>
-        <div className="tool-grid">{filtered.map(card)}</div>
+        {splitListing ? (
+          <>
+            {utilityTools.length > 0 && (
+              <section className="directory-group" aria-labelledby="utility-tools-heading">
+                <div className="directory-group-head">
+                  <div>
+                    <span className="eyebrow">Browser utilities</span>
+                    <h3 id="utility-tools-heading">Everyday tools</h3>
+                  </div>
+                  <span className="helper">
+                    {nf.format(utilityTools.length)} local workspaces
+                  </span>
+                </div>
+                <div className="tool-grid">{utilityTools.map(card)}</div>
+              </section>
+            )}
+            {aiTools.length > 0 && (
+              <section className="directory-group" aria-labelledby="ai-prompts-heading">
+                <div className="directory-group-head">
+                  <div>
+                    <span className="eyebrow">Open in your assistant</span>
+                    <h3 id="ai-prompts-heading">AI Prompts</h3>
+                  </div>
+                  <a className="text-link" href="/category/ai">
+                    Browse by audience <ArrowRight size={16} />
+                  </a>
+                </div>
+                <p className="directory-group-blurb">
+                  Tagged for Finance, Sales, Students, Teachers, Office, SEO
+                  Audit, Design & UX, Legal Ops, and more — edit placeholders,
+                  then open ChatGPT, Claude, Grok, or Perplexity.
+                </p>
+                <div className="tool-grid">{aiTools.map(card)}</div>
+              </section>
+            )}
+          </>
+        ) : (
+          <div className="tool-grid">{filtered.map(card)}</div>
+        )}
         {filtered.length === 0 && (
           <div className="empty-state">
             <Search size={28} />
@@ -241,13 +338,15 @@ export default function Directory({
             <p>
               {savedOnly
                 ? "Save tools using the star on each card."
-                : "Try “image”, “text”, “developer”, or a shorter search."}
+                : "Try “Students”, “SEO Audit”, “image”, or a shorter search."}
             </p>
             <button
               className="button secondary"
               onClick={() => {
                 update("", "all");
+                setAudienceTag("all");
                 setSavedOnly(false);
+                syncUrl("", "all", "all");
               }}
             >
               Show all tools

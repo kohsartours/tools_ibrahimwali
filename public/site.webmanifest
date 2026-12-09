@@ -1,6 +1,7 @@
 {
   "name": "Ibrahim Tools",
   "short_name": "Tools",
+  "description": "Free browser tools and AI prompt templates by Muhammad Ibrahim.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f5f4ee",

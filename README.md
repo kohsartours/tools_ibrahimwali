@@ -3,7 +3,7 @@
 
   <h1>Ibrahim Tools</h1>
 
-  <p><strong>Free online tools for images, text, developers, and SEO.</strong></p>
+  <p><strong>Free online tools for images, text, developers, SEO, and AI prompts.</strong></p>
   <p>Less busywork. More building.</p>
 
   <p>
@@ -15,12 +15,12 @@
     <a href="https://ibrahimwali.com">Meet the developer</a>
   </p>
 
-  <p><strong>31 tools · 31 practical guides · No signup · Local processing</strong></p>
+  <p><strong>90+ tools · AI prompts · Practical guides · No signup · Local processing</strong></p>
 </div>
 
 ![Ibrahim Tools — Less busywork. More building. Free tools for images, text, code, and SEO.](public/og-image.png)
 
-Ibrahim Tools is a collection of free browser utilities by **[Muhammad Ibrahim](https://ibrahimwali.com)**. Compress an image, format JSON, create a QR code, check contrast, or prepare a sitemap without an account or a file-upload service. Each tool includes instructions, FAQs, a dedicated guide, and links to related tools.
+Ibrahim Tools is a collection of free browser utilities by **[Muhammad Ibrahim](https://ibrahimwali.com)**. Compress an image, format JSON, create a QR code, check contrast, prepare a sitemap, or fill an AI prompt and open it in ChatGPT, Claude, Grok, or Perplexity — without an account or a file-upload service. Each tool includes instructions, FAQs, a dedicated guide, and links to related tools.
 
 **Production domain:** [tools.ibrahimwali.com](https://tools.ibrahimwali.com). The project is configured for this address; publishing and DNS connection are separate deployment steps. For a local review, use [localhost:4175](http://127.0.0.1:4175).
 
@@ -34,11 +34,23 @@ This is an independently deployable React and TypeScript project. It includes it
 - **Keep useful tools close.** Favorites, recent tools, and your theme preference are saved in your browser.
 - **Choose a comfortable workspace.** Light and dark themes, responsive layouts, keyboard focus indicators, and reduced-motion support are included.
 - **Ask for context.** The floating **Ask AI** menu prepares a question about the public page for your chosen assistant.
+- **Launch better prompts.** AI Prompt tools let you edit `[placeholders]` locally, then open the filled prompt in ChatGPT, Claude, Grok, Perplexity, Gemini, Copilot, and more.
 - **Skip the overhead.** No account, advertising scripts, Supabase dependency, or paid AI API is required. Analytics is optional and consent-based.
 
 ## Tool directory
 
-All 31 tools below have an interactive workspace, FAQs, and a linked guide. The links use the configured production domain and become available when the site is deployed there.
+All tools below have an interactive workspace, FAQs, and a linked guide. The links use the configured production domain and become available when the site is deployed there.
+
+### AI Prompts (62)
+
+Browse the full set at **[AI Prompts](https://tools.ibrahimwali.com/category/ai)**. Highlights:
+
+- **[AI Image Generation Prompt](https://tools.ibrahimwali.com/ai-image-generation-prompt)** — Subject, style, lighting, and negatives for image models.
+- **[AI Presentation Prompt](https://tools.ibrahimwali.com/ai-presentation-prompt)** — Slide outlines with speaker notes.
+- **[AI Content Check Prompt](https://tools.ibrahimwali.com/ai-content-check-prompt)** — Structured editorial review of a draft.
+- **[AI CSV Generation Prompt](https://tools.ibrahimwali.com/ai-csv-generation-prompt)** — Header-first synthetic CSV with constraints.
+- **[AI Lesson Plan Prompt](https://tools.ibrahimwali.com/ai-lesson-plan-prompt)** — Timed lessons with outcomes and misconception checks.
+- **[AI Meeting Minutes Prompt](https://tools.ibrahimwali.com/ai-meeting-minutes-prompt)** — Minutes, action CSV, and follow-up email.
 
 ### Image Tools (5)
 

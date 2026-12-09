@@ -1,0 +1,123 @@
+BUILD AUDIT — AI-POWERED HIGHER EDUCATION
+
+SOURCE REVIEW
+Teacher-Workshop/AI-Powered-Educator-DIHE.html: 30-slide faculty deck. Retained the
+learning-first workflow, measurable outcomes, tutoring with hints, transfer tasks,
+process evidence, disclosure and fair review. Preserved editorial whitespace,
+light/dark pacing and the prepared-example teaching approach.
+DIHE-Masterclass/AI-Powered-University-DIHE.html: 28-slide management deck. Retained
+clear briefs, evidence and approval gates, circular gaps, minutes/action registers,
+leave formulas, admissions denominators and department-specific checks.
+Teacher-Workshop/Mobile-Speaking-Guide.html: companion speaking guide; separate
+portable notes and a responsive reading mode are provided in the merged deliverable.
+Original workspace files were left unchanged. Duplicate intros, quiz/game/poll/
+registration features were not carried into the new deck.
+
+LOCKED ARCHITECTURE
+One offline HTML with inline CSS/JS and embedded Inter / Space Grotesk fonts.
+1280x720 design stage scales uniformly to fit the viewport; reading mode below
+800px provides accessible reflow. Semantic buttons, visible focus, modal dialogs,
+reduced-motion support and inert hidden slides. Slide content and notes are built
+from tools/build_deck.py. Navigation state uses a slide hash; no remote scripts or
+runtime dependencies. Local image assets are object-cover framed.
+Domain tokens: violet personal, blue/cyan teaching, emerald/gold institution.
+Prompt copy falls back to a selected-text modal on restricted local-file contexts.
+Two fictional dashboard datasets implement dependency-gated approval state machines.
+The single-slide personal showcase leads to an external demonstration.
+
+EXACT BLUEPRINT
+1: AI-Powered Higher Education
+2: Discover AI
+3: What modern AI can do
+4: An LLM predicts language.
+5: One task. Many kinds of input.
+6: Assistant. Agent. Automation.
+7: Communicate with AI
+8: Give AI a working brief
+9: Let AI interview you first
+10: Refine with a testable instruction
+11: Ground the answer in a source
+12: Specify the shape of the answer
+13: Save instructions you can reuse
+14: Speak naturally. Confirm precisely.
+15: My AI-Powered Life
+16: Work Smarter
+17: A circular that keeps the gaps visible
+18: From SOP to Word and PDF
+19: Build a spreadsheet you can explain
+20: A chart is only as good as its denominator
+21: A practical use case for every office
+22: One meeting. Three useful artifacts.
+23: Share the minimum authorized data
+24: Teach Differently
+25: Teach differently, from end to end
+26: A complete 16-week course outline
+27: Make learning outcomes observable
+28: Prepare the lesson, then the activity
+29: Research support with traceable evidence
+30: An exam blueprint before exam questions
+31: Mark the reasoning you want to see
+32: Education in the AI Era
+33: A detector score is not a verdict
+34: Verify learning through the process
+35: Three categories of AI use
+36: Redesign the task: Business + Economics
+37: Redesign the task: CS + English
+38: Research Methodology: defend the method
+39: Use AI to ask better questions
+40: Reward evidence. Require disclosure.
+41: The Intelligent University
+42: The intelligent university begins with knowledge
+43: One coordinator. Seven specialist roles.
+44: Workflow 01 · monthly management report
+45: Workflow 02 · university event
+46: Operations, with a human at the controls
+47: Governance is the operating system
+48: The future is human-led.
+A1: A1 · reusable prompt library
+A2: A2 · a spreadsheet safety check
+A3: A3 · assessment redesign checklist
+A4: A4 · sources & offline reference
+A5: A5 · put one workflow into practice
+
+VALIDATION
+Headless Google Chrome / Playwright, isolated temporary browser profile.
+All 53 slides checked at 1280x720 and 1920x1080: no detected visible element overflow
+beyond the slide content/footer boundary; all referenced images loaded; zero JS errors.
+All prompt blocks have copy controls; every slide has substantial presenter notes.
+Arrow/Space navigation, grid jump, chapter menu wiring, notes, comparisons, workflow
+demo fallback modal, encoded-prompt links and CSV export verified.
+Both report/event dependency gates and Draft→Review→Approved transitions passed.
+375px and 768px reading view: representative content-heavy slides had no page-wide
+horizontal overflow. Tables scroll inside their own containers where needed.
+Offline reload passed with local images and embedded fonts. Real projector hardware,
+audio output and browser-specific fullscreen behavior should be rehearsed on site.
+
+REMAINING PRESENTER INPUTS
+The Grokbot demonstration is presented externally; its chapter contains one
+introduction slide. Both official logo assets were supplied.
+No personal integration, real screenshot, communication or university system was
+fabricated. All six final editorial assets are standalone 1672x941 generated images. Exact
+generation prompts and local asset mappings are documented in IMAGE-PROMPTS.txt.
+
+BRANDING UPDATE
+User-supplied IRUSSOFT artwork appears in the top-left on all 53 slides.
+White-wordmark dark variant on dark slides; dark-wordmark light variant on light
+slides. Original transparent PNGs copied unchanged to assets/branding/.
+
+DIHE BRANDING UPDATE
+User-supplied DIHE PNG installed in the title-slide host logo space, with original
+colors and aspect ratio preserved. Asset: assets/branding/dihe.png.
+
+COURSE OUTLINE AND DETECTOR UPDATE
+Course outline uses four phases with all 16 weeks visible. Checked four-column
+projector, two-column tablet and one-column phone layouts (375/768/1280/1920px).
+ZeroGPT added as a distinct detector with a link to https://www.zerogpt.com/.
+Categories subtitle now describes assessment boundaries without policy disclaimer.
+
+PRESENTER REVISION
+Six chapter openings added; the personal chapter remains one slide. Deployment
+slide removed. Listed process diagrams replaced with worked examples. Python
+is the connected academic case. Ask GPT links include full demonstration inputs;
+Copy Prompt remains available if browser sign-in or prefill behavior interrupts.
+Conversational scripts cover all 53 slides, with a separate mobile HTML guide.

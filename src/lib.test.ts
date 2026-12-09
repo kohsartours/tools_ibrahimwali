@@ -103,7 +103,7 @@ describe("browser utility correctness", () => {
     expect(htmlDecode("&#xD800;")).toBe("�");
   });
   it("provides a unique guide and resolvable related tools for every tool", () => {
-    expect(TOOLS).toHaveLength(31);
+    expect(TOOLS.length).toBeGreaterThanOrEqual(80);
     expect(new Set(TOOLS.map((t) => t.slug)).size).toBe(TOOLS.length);
     for (const t of TOOLS) {
       expect(GUIDES.filter((g) => g.toolSlug === t.slug)).toHaveLength(1);
@@ -112,3 +112,4 @@ describe("browser utility correctness", () => {
     }
   });
 });
+

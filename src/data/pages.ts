@@ -1,37 +1,39 @@
 import { TOOLS, TOOL_CATEGORIES } from "./tools";
 import { GUIDES } from "./guides";
-export const CONTENT_DATE = "2026-11-01";
+import { AI_PROMPT_TOOLS } from "./ai-prompts";
+export const CONTENT_DATE = "2026-12-08";
+const toolCount = TOOLS.length;
+const aiCount = AI_PROMPT_TOOLS.length;
 export const PAGES = [
   {
     path: "/",
-    title: "Free Browser Tools for Images, Text, Developers & SEO",
-    description:
-      "31 free tools for images, writing, developers, and SEO. Search the directory, work privately in your browser, and learn with step-by-step guides.",
+    title: "Free Browser Tools & AI Prompts | Ibrahim Tools",
+    description: `${toolCount} free tools including ${aiCount} AI prompts for images, writing, data, teaching, and SEO. Edit placeholders locally, then open ChatGPT, Claude, Grok, or Perplexity.`,
   },
   {
     path: "/search",
     title: "Search Tools & Guides | Ibrahim Tools",
     description:
-      "Find the right browser tool or guide by name, category, or task.",
+      "Find the right browser tool, AI prompt, or guide by name, category, or task.",
     noindex: true,
   },
   {
     path: "/blog",
     title: "Practical Tool Guides | Ibrahim Tools",
     description:
-      "Clear guides to image formats, writing, JSON, timestamps, metadata, robots.txt, and sitemaps. Examples and limitations for every tool.",
+      "Clear guides to AI prompts, image formats, writing, JSON, timestamps, metadata, robots.txt, and sitemaps. Examples and limitations for every tool.",
   },
   {
     path: "/about",
     title: "Built by Muhammad Ibrahim | Ibrahim Tools",
     description:
-      "Meet Muhammad Ibrahim, the technology executive and builder behind this collection of free browser tools. Blockchain, RWA, AI, and software leadership.",
+      "Meet Muhammad Ibrahim, the technology executive and builder behind this collection of free browser tools and AI prompt templates. Blockchain, RWA, AI, and software leadership.",
   },
   {
     path: "/privacy",
     title: "Privacy & Local Processing | Ibrahim Tools",
     description:
-      "How Ibrahim Tools handles files, text, favorites, external AI links, and browser storage. Local tools, optional consent-based analytics, and clear privacy controls.",
+      "How Ibrahim Tools handles files, text, AI prompt placeholders, external assistant links, favorites, and browser storage. Optional consent-based analytics and clear privacy controls.",
   },
   ...Object.entries(TOOL_CATEGORIES).map(([slug, c]) => ({
     path: `/category/${slug}`,
@@ -42,8 +44,12 @@ export const PAGES = [
   })),
   ...TOOLS.map((t) => ({
     path: `/${t.slug}`,
-    title: `${t.shortName} — Free Online Tool | Ibrahim Tools`,
+    title:
+      t.category === "ai"
+        ? `${t.shortName} | Free AI Prompt | Ibrahim Tools`
+        : `${t.shortName} — Free Online Tool | Ibrahim Tools`,
     description: t.description,
+    keywords: t.keywords,
   })),
   ...GUIDES.map((g) => ({
     path: `/blog/${g.slug}`,

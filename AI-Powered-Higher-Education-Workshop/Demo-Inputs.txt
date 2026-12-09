@@ -1,0 +1,87 @@
+FICTIONAL LIVE-DEMO INPUTS
+No private student or staff records are included.
+
+
+One task. Many kinds of input.
+
+Fictional meeting, 8 December 2026: Registrar will update the transcript checklist by 11 December 2026. Finance will check fee wording by 12 December 2026. Online payment was discussed; no decision was made. No policy change or spending was approved.
+
+
+Ground the answer in a source
+
+Fictional library rules: Rule 1: Students may borrow two books for seven days. Rule 2: Renewal is allowed once if no other student has reserved the book. No fine amount is stated.
+
+
+Save instructions you can reuse
+
+Fictional notice: The Python lab moves from Room A to Room B on 12 December 2026 at 10:00. Students must bring laptops. Signatory and reference number are unknown. This is a draft, not an official notice.
+
+
+From SOP to Word and PDF
+
+Transcript procedure: Registrar receives a request, checks the document list and records missing items. Office head approves the completed draft before issue. No fee or turnaround time is stated.
+
+
+Build a spreadsheet you can explain
+
+Employee_ID,Entitled_days,Used_days
+E001,24,8
+E002,24,18
+E003,24,12
+
+
+A chart is only as good as its denominator
+
+Department,Applications,Enrolled
+Computing,240,120
+Business,200,100
+Education,160,80
+
+
+Share the minimum authorized data
+
+Invented row: Name=Person A; ID=E001; department=Computing; job=only lab technician; absence date=8 December 2026; reason=medical. Explain why removing only the name may leave an identifiable person. Generalize department, dates and role, and remove medical detail.
+
+
+A complete 16-week course outline
+
+First-year Programming Fundamentals with Python. 16 weeks, 3 contact hours per week (48 total). CLO1: trace variables, conditions and loops. CLO2: write functions using lists and dictionaries. CLO3: test and debug a small program. Midterm in week 8; project in week 15; final in week 16. PLO-A: problem solving; PLO-B: programming practice (fictional labels for demo).
+
+
+Redesign the task: Business + Economics
+
+Fictional retailer budget PKR 50000. Compare online adverts and campus flyers. Economics CSV: Item,Weight,BasePrice,NewPrice
+Rice,0.5,100,120
+Milk,0.5,200,220. Weighted price-relative index=115, base=100. These data do not establish causes.
+
+
+Research Methodology: defend the method
+
+Question: Do code-tracing activities help first-year students understand Python loops? Fictional setting: one beginner class and two sessions. No data, consent or ethics approval has been collected.
+
+
+Reward evidence. Require disclosure.
+
+A student used ChatGPT on 8 December 2026 to explain a Python error, rewrote the loop themselves, tested [2,4,6] and [], and rejected an AI suggestion using an untaught library. No student data was uploaded. Write a disclosure from these facts.
+
+
+Workflow 01 · monthly management report
+
+Registrar: 300 enrolled; 12 transcript requests. HR: 24 staff; 2 vacancies. Finance: budget PKR 100000; actual PKR 92000. QEC: student-feedback evidence missing.
+
+
+Workflow 02 · university event
+
+Computing seminar: 100 participants, Hall A capacity 120, 10 January 2027 10:00–12:00; no calendar clash. Budget PKR 50000. Estimated refreshments 20000, AV 10000, print 5000. Administration checks AV; HR provides 2 desk staff; Admissions drafts invitations; QEC drafts feedback form.
+
+
+A1 · reusable prompt library
+
+First-year Programming Fundamentals with Python. 16 weeks, 3 contact hours per week (48 total). CLO1: trace variables, conditions and loops. CLO2: write functions using lists and dictionaries. CLO3: test and debug a small program. Midterm in week 8; project in week 15; final in week 16. PLO-A: problem solving; PLO-B: programming practice (fictional labels for demo).
+Notice: Fictional notice: The Python lab moves from Room A to Room B on 12 December 2026 at 10:00. Students must bring laptops. Signatory and reference number are unknown. This is a draft, not an official notice.
+Feedback sample: student uses total=n so their function returns the last list item. Rubric: initialization 2, loop/return 4, tests 2, explanation 2.
+
+
+A3 · assessment redesign checklist
+
+Task: first-year Python students write sum_values with a loop. AI may explain errors but cannot write submitted code. Submit code, two tests and an AI-use statement. Rubric method 50%, tests 30%, explanation 20%.

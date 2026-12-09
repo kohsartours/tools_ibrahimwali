@@ -1,8 +1,15 @@
 import { EXTRA_TOOLS } from "./extra-tools";
+import { AI_PROMPT_TOOLS } from "./ai-prompts";
 import type { ComponentType } from "react";
 
 export type ToolCategory =
-  "image" | "text" | "calculator" | "generator" | "developer" | "seo";
+  | "image"
+  | "text"
+  | "calculator"
+  | "generator"
+  | "developer"
+  | "seo"
+  | "ai";
 
 export interface ToolFaq {
   question: string;
@@ -22,12 +29,19 @@ export interface ToolDefinition {
   howTo: string[];
   faqs: ToolFaq[];
   benefits: string[];
+  /** Audience / use-case tags (mainly AI prompts). */
+  tags?: string[];
 }
 
 export const TOOL_CATEGORIES: Record<
   ToolCategory,
   { label: string; blurb: string }
 > = {
+  ai: {
+    label: "AI Prompts",
+    blurb:
+      "Editable prompt templates for writing, images, data, teaching, and ops — open in ChatGPT, Claude, Grok, Perplexity, and more.",
+  },
   developer: {
     label: "Developer Tools",
     blurb: "Format, encode, hash, and debug without a server.",
@@ -452,7 +466,11 @@ const ORIGINAL_TOOLS: ToolDefinition[] = [
   },
 ];
 
-export const TOOLS: ToolDefinition[] = [...ORIGINAL_TOOLS, ...EXTRA_TOOLS];
+export const TOOLS: ToolDefinition[] = [
+  ...ORIGINAL_TOOLS,
+  ...EXTRA_TOOLS,
+  ...AI_PROMPT_TOOLS,
+];
 
 export function getTool(slug: string): ToolDefinition | undefined {
   return TOOLS.find((t) => t.slug === slug);

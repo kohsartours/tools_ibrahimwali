@@ -61,6 +61,11 @@ export default function AskAI({
       href: `https://claude.ai/new?q=${encodeURIComponent(question)}`,
     },
     {
+      name: "Grok",
+      note: "Open with question",
+      href: `https://grok.com/?q=${encodeURIComponent(question)}`,
+    },
+    {
       name: "Perplexity",
       note: "Open with question",
       href: `https://www.perplexity.ai/search?q=${encodeURIComponent(question)}`,

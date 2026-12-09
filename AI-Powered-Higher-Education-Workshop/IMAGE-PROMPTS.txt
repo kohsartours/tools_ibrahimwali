@@ -1,0 +1,35 @@
+IMAGE GENERATION RECORD
+Mode: built-in image_gen. All six final assets are standalone 1672x941 landscape images.
+All scenes are AI-generated fictional editorial illustrations, not DIHE photography.
+No official logos, real screenshots, private conversations or personal likenesses.
+Final JPEG exports are in assets/images/; native generation output was PNG.
+Initial contact-sheet crops were replaced with full-size individual generations.
+
+ASSET — assets/images/multimodal-desk.jpg
+Use case: photorealistic-natural. Create ONE high resolution landscape 16:9 editorial photograph, not a contact sheet. Overhead close view of a realistic modern Karachi university desk: laptop with a nonreadable document, smartphone with simple white voice waveform, annotated syllabus and marked exam scripts, fountain pen, notebook, tea mug, fine paper grain, subtle glass reflections. No people. Restrained blue/cyan details. Modern Karachi university environment, soft natural classroom window light, candid documentary photography, hyperrealistic micro-detail, realistic human skin rather than plastic, subtle screen reflections. Central subjects safe for landscape object-cover cropping. Fictional illustrative scene, no institution signage, no branding, no logos, no readable personal data, no real screenshots. No sci-fi, glowing brains, holograms or robots. Premium editorial quality.
+
+ASSET — assets/images/personal-voice.jpg
+Use case: photorealistic-natural. Create ONE high resolution landscape 16:9 editorial photograph, not a contact sheet. Fictional adult South Asian Pakistani university professional, male in navy shirt, naturally dictating into smartphone at office desk by window. Natural pores, real fabric folds, believable hands, notebook with nonreadable notes, tea and laptop reflections. Restrained violet details. Not a named person. Modern Karachi university environment, soft natural classroom window light, candid documentary photography, hyperrealistic micro-detail, realistic human skin rather than plastic, subtle screen reflections. Central subjects safe for landscape object-cover cropping. Fictional illustrative scene, no institution signage, no branding, no logos, no readable personal data, no real screenshots. No sci-fi, glowing brains, holograms or robots. Premium editorial quality.
+
+ASSET — assets/images/admin-budget.jpg
+Use case: photorealistic-natural. Create ONE high resolution landscape 16:9 editorial photograph, not a contact sheet. Pakistani female and male university administrators examining a printed fictional budget and laptop spreadsheet at shared university desk. Age-appropriate skin detail, cotton fabric, calculator, notebook, tea cups, marked rows without readable information. Muted emerald accents. Modern Karachi university environment, soft natural classroom window light, candid documentary photography, hyperrealistic micro-detail, realistic human skin rather than plastic, subtle screen reflections. Central subjects safe for landscape object-cover cropping. Fictional illustrative scene, no institution signage, no branding, no logos, no readable personal data, no real screenshots. No sci-fi, glowing brains, holograms or robots. Premium editorial quality.
+
+ASSET — assets/images/faculty-curriculum.jpg
+Use case: photorealistic-natural. Create ONE high resolution landscape 16:9 editorial photograph, not a contact sheet. Pakistani female lecturer in modest patterned shalwar kameez and male faculty colleague reviewing annotated 16-week printed syllabus beside a classroom whiteboard. Believable hands holding paper, realistic skin, hair and fabric, sticky tabs without readable text, authentic desk clutter. Modern Karachi university environment, soft natural classroom window light, candid documentary photography, hyperrealistic micro-detail, realistic human skin rather than plastic, subtle screen reflections. Central subjects safe for landscape object-cover cropping. Fictional illustrative scene, no institution signage, no branding, no logos, no readable personal data, no real screenshots. No sci-fi, glowing brains, holograms or robots. Premium editorial quality.
+
+ASSET — assets/images/oral-defense.jpg
+Use case: photorealistic-natural. Create ONE high resolution landscape 16:9 editorial photograph, not a contact sheet. Adult Pakistani female university student calmly explaining a simple chart on laptop to two faculty at a seminar table. Printed draft versions, handwritten annotation slips, notebooks, pens, tea cups. Respectful academic discussion with credible natural gestures. Not courtroom imagery. Modern Karachi university environment, soft natural classroom window light, candid documentary photography, hyperrealistic micro-detail, realistic human skin rather than plastic, subtle screen reflections. Central subjects safe for landscape object-cover cropping. Fictional illustrative scene, no institution signage, no branding, no logos, no readable personal data, no real screenshots. No sci-fi, glowing brains, holograms or robots. Premium editorial quality.
+
+PROMPT 2 — STANDALONE COVER (used as opening-university.jpg)
+Create one high-resolution 16:9 editorial photograph suitable for a premium
+conference keynote, ideally 2560x1440 or larger. Photorealistic-natural. A modern
+Karachi Pakistani university seminar, four adult South Asian faculty colleagues,
+men and women in professional attire and shalwar kameez, discussing an annotated
+syllabus and laptop at a real university desk. Candid collaborative expressions;
+authentic natural skin texture, detailed paper grain, handwritten annotations that
+are not readable, ceramic tea mugs, notebook, pen, subtle screen reflection,
+afternoon window light. Composition subjects on right two thirds with usable
+darker negative space at left, natural architectural lines, no institution signage,
+no logos, no readable text, no AI clichés, no robots, no holograms, no plastic skin.
+Fictional illustrative people, not any named presenter.
+

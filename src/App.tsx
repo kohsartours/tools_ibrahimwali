@@ -22,6 +22,7 @@ import {
   type ToolCategory,
   type ToolDefinition,
 } from "./data/tools";
+import { audienceLabel } from "./data/ai-prompts";
 import { GUIDES } from "./data/guides";
 import { CONTENT_DATE, pageFor } from "./data/pages";
 import { AUTHOR_URL } from "./lib";
@@ -143,6 +144,7 @@ export default function App({ path }: { path: string }) {
           </a>
           <nav aria-label="Main navigation">
             <a href="/#all-tools">Tools</a>
+            <a href="/category/ai">AI prompts</a>
             <a href="/blog">Guides</a>
             <a href="/about">The developer</a>
           </nav>
@@ -220,10 +222,26 @@ export default function App({ path }: { path: string }) {
                 </button>
               </div>
               <p>{tool.tagline}</p>
+              {tool.tags && tool.tags.length > 0 && (
+                <div className="tool-tags page-tags" aria-label="Best for">
+                  <span className="tool-tags-kicker">Best for</span>
+                  {tool.tags.map((tag) => (
+                    <a
+                      key={tag}
+                      className="tool-tag"
+                      href={`/category/ai?tag=${encodeURIComponent(tag)}`}
+                    >
+                      {audienceLabel(tag)}
+                    </a>
+                  ))}
+                </div>
+              )}
               <div className="trust-row">
                 <span>
                   <ShieldCheck size={15} />
-                  Local processing
+                  {tool.category === "ai"
+                    ? "Local placeholder editing"
+                    : "Local processing"}
                 </span>
                 <span>No account</span>
                 <a href={`/blog/${tool.slug}-guide`}>
@@ -261,10 +279,15 @@ export default function App({ path }: { path: string }) {
               </div>
               <aside className="note">
                 <ShieldCheck size={24} />
-                <h3>Your work stays with you.</h3>
+                <h3>
+                  {tool.category === "ai"
+                    ? "Edit here. Run elsewhere."
+                    : "Your work stays with you."}
+                </h3>
                 <p>
-                  This workspace processes your input on your device. We do not
-                  upload your files or send your text to a tool backend.
+                  {tool.category === "ai"
+                    ? "Placeholders are edited in your browser. Opening ChatGPT, Claude, Grok, Perplexity, or another assistant sends the filled prompt to that provider — review secrets first."
+                    : "This workspace processes your input on your device. We do not upload your files or send your text to a tool backend."}
                 </p>
                 <a href="/privacy" className="text-link">
                   Privacy details <ArrowRight size={14} />
@@ -500,8 +523,8 @@ export default function App({ path }: { path: string }) {
                   "With your permission, Google Analytics (G-PTMKFXTDC8) measures page usage and Microsoft Clarity (z6v4zidf6c) records interactions to help improve the site. Neither vendor loads before acceptance. Advertising consent stays denied. Tool workspaces and the directory search field are masked for Clarity; avoid entering sensitive data elsewhere on the page. Google page-view configuration omits query strings. Your analytics choice is saved on this origin for up to 180 days and can be changed using Cookie settings. Rejecting after analytics has loaded reloads the page to stop recording and clears unsaved tool input. Hosting providers may retain infrastructure logs. Fonts and branding assets are served from this site.",
                 ],
                 [
-                  "Ask AI and external links",
-                  "Ask AI prepares a question from the public page title and URL. Opening an assistant sends that prepared question to the provider; it never includes text or files entered in a workspace. Gemini and Copilot use a copy-and-open flow. Each provider has its own privacy policy, account requirements, and data practices. Review the question before sending and do not paste secrets.",
+                  "Ask AI, AI prompts, and external links",
+                  "Ask AI prepares a question from the public page title and URL only. AI Prompt tools are different: when you click Open in ChatGPT, Claude, Grok, Perplexity, or another assistant, the filled prompt (including your placeholder values) is sent to that provider, often via a URL query. Gemini, Copilot, Mistral, and Poe use a copy-and-open flow. Placeholder editing itself stays in browser memory until you copy or open. Each provider has its own privacy policy, account requirements, and data practices. Review prompts before sending and do not paste secrets.",
                 ],
                 [
                   "Contact",

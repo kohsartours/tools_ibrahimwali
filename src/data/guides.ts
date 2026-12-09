@@ -1,5 +1,6 @@
 import { TOOLS, type ToolDefinition } from "./tools";
 import { EXTRA_DETAILS } from "./extra-tools";
+import { AI_PROMPT_NOTES } from "./ai-prompts";
 export type GuideSection = { heading: string; paragraphs: string[] };
 export type Guide = {
   slug: string;
@@ -179,7 +180,7 @@ const extraNotes: Record<string, [string, string, string]> = {
   ],
 };
 function createGuide(tool: ToolDefinition): Guide {
-  const old = notes[tool.slug];
+  const old = notes[tool.slug] || AI_PROMPT_NOTES[tool.slug];
   const extra = extraNotes[tool.slug];
   if (!old && !extra) throw new Error(`Missing editorial guide: ${tool.slug}`);
   const title = old ? old[0] : `${tool.shortName}: a practical guide`;

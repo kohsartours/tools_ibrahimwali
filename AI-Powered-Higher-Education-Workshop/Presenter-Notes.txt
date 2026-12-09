@@ -1,0 +1,678 @@
+# Presenter notes — AI-Powered Higher Education
+
+48 core slides + A1–A5. All sample data is fictional.
+
+## 1 · AI-Powered Higher Education
+
+WHAT TO SAY
+
+Good morning, everyone. I’m Muhammad Ibrahim. Today we are going to look at the work you already do in a university: preparing a lesson, supporting a student, writing a notice, checking a spreadsheet and coordinating people.
+
+AI can help with parts of that work. But the useful question is not, “Can it produce something impressive?” The useful question is, “Can we check this, improve it and use it responsibly?” We will work with simple examples that you can follow on the screen. By the end, I want you to see one teaching task and one office task that you could improve.
+
+DEMO CUE — DO NOT READ ALOUD
+Welcome faculty, deans and colleagues from every office. State the promise: leave with one verified teaching workflow and one verified administrative workflow. Confirm that examples are fictional and policies shown are proposals. The title slide uses the DIHE and IRUSSOFT artwork supplied by the presenter.
+
+## 2 · Discover AI
+
+WHAT TO SAY
+
+Let’s begin with a practical question: what kind of help are we asking AI to give us? Sometimes we need a draft. Sometimes we need information extracted from a document. Sometimes we need help comparing numbers.
+
+These are different jobs, and they need different checks. A good summary might still miss an important date. A confident explanation might still contain a wrong fact. In this chapter, we’ll understand the basic capabilities, then distinguish an assistant, an agent and an automation using familiar university examples.
+
+DEMO CUE — DO NOT READ ALOUD
+Introduce this chapter using the learning paragraph. Connect it to the previous topic, then move to the first worked example.
+
+## 3 · What modern AI can do
+
+WHAT TO SAY
+
+Think about a circular sitting on your desk. AI could help you write its first draft. That is generation. It could read the circular and pull out the date, venue and required action. That is extraction. It could compare several circulars and flag conflicting dates. That is analysis.
+
+The important point is that these outputs can all be useful, but each needs a check. Did the draft preserve the facts? Did the extraction miss anything? Is the comparison correct? Start with a clear job, then decide how you will verify it.
+
+DEMO CUE — DO NOT READ ALOUD
+In an approved assistant, ask for a three-line summary of a fictional circular. Change the request to a table. Show that the same information can become different artifacts. Explain that enabled tools, file types and account controls determine what is possible.
+
+## 4 · An LLM predicts language.
+
+WHAT TO SAY
+
+Why can AI sound so confident when it is wrong? A language model generates a response using patterns it has learned and the information available in the conversation. A convincing sentence does not automatically come from a verified source.
+
+That is why our instructions and sources matter. If we ask about a university rule but do not provide that rule, the model may produce something that sounds reasonable. Reasonable is not the same as approved. We can improve the answer by supplying the right document, asking for evidence and checking the result ourselves.
+
+DEMO CUE — DO NOT READ ALOUD
+Use an unfamiliar fictional procedure and ask the assistant to cite its source. It should say the source is missing. Demonstrate a grounded revision by pasting the procedure. Explain that this simplified model description does not imply human understanding.
+
+## 5 · One task. Many kinds of input.
+
+WHAT TO SAY
+
+We do not always begin with typed text. We may have a photograph of a whiteboard, a voice note from a meeting or a chart in a report. A supported AI tool may help us turn those into something usable.
+
+Imagine a meeting recording becoming an action table. Before using that table, we must check that the transcription heard the names and dates correctly. If a word was unclear, the output should say so. Different input formats make the work easier, but they do not remove the need for consent, accuracy and review.
+
+DEMO CUE — DO NOT READ ALOUD
+If approved audio/image input is available, use a dummy whiteboard or voice clip. Otherwise show the the “One meeting. Three useful artifacts.” example. Point out that handwriting and speech recognition can fail. Do not record participants without permission.
+
+## 6 · Assistant. Agent. Automation.
+
+WHAT TO SAY
+
+Here is a simple way to remember the difference. With an assistant, I ask for a reminder message and it gives me a draft. I choose the next step.
+
+With an agent, I give a bounded goal, such as finding clashes in a timetable. It may read the schedule, compare entries and propose changes through several steps. With an automation, I set a fixed rule: when an approved form arrives, add a row to a tracker.
+
+These can work together. The question to ask is: who chooses the next step, and what actions still need my approval?
+
+DEMO CUE — DO NOT READ ALOUD
+Read each scenario aloud. Contrast who decides the next step. Approval remains with people for official changes.
+
+## 7 · Communicate with AI
+
+WHAT TO SAY
+
+Now that we understand the basic roles, let’s improve the conversation itself. Many disappointing AI answers begin with a request that is too vague.
+
+Think about asking a colleague to “make a lesson.” They would need to know the topic, the students, the available time and the outcome. AI needs that information too. We will turn a vague request into a useful brief, practice specific revisions and see how a simple source can keep an answer grounded. You do not need special vocabulary. You need a clear task.
+
+DEMO CUE — DO NOT READ ALOUD
+Introduce this chapter using the learning paragraph. Connect it to the previous topic, then move to the first worked example.
+
+## 8 · Give AI a working brief
+
+WHAT TO SAY
+
+Imagine I teach first-year computer science, and tomorrow I need to introduce Python loops. If I simply say “teach loops,” I could get a long explanation that is unsuitable for beginners.
+
+The stronger request tells AI who I am teaching, how long the lesson should be and what I want back. Here, we ask for twenty minutes, a simple example printing one to five, a practice task and expected output. Now the answer has a shape we can check.
+
+Watch for two things: do the timings add up, and does the example match the students’ level?
+
+DEMO CUE — DO NOT READ ALOUD
+Ask GPT with this complete prompt. Check that timings total 20 minutes and the code prints 1 to 5. No extra file is required.
+
+## 9 · Let AI interview you first
+
+WHAT TO SAY
+
+Sometimes we cannot write a clear brief immediately because we have not decided what matters. In that situation, let AI ask the missing questions first.
+
+Our first request just says, “Make a Python lesson.” The improved request asks about prior knowledge, duration and the skill students should demonstrate. If I answer that students know variables but have never used a loop, that changes where the lesson should begin.
+
+This is useful for office work too. Before drafting a report, AI can ask about the reporting period, audience and decision the report needs to support.
+
+DEMO CUE — DO NOT READ ALOUD
+Show Before, then After. Use Ask GPT on the After request and answer its first question.
+
+## 10 · Refine with a testable instruction
+
+WHAT TO SAY
+
+Suppose the first draft is too long. “Improve it” does not tell AI what improvement means. A much clearer instruction is: keep it under sixty words, put the room change first and preserve the date and time.
+
+Our sample notice moves the Python lab from Room A to Room B. The time is ten o’clock on 12 December 2026. After the revision, we compare those facts. A shorter message is useful only if it is still correct.
+
+Notice that we also keep unknown details visible. AI should not invent a signatory just to make the notice look complete.
+
+DEMO CUE — DO NOT READ ALOUD
+Use both buttons to compare a vague edit with a precise revision. Each link includes the fictional notice.
+
+## 11 · Ground the answer in a source
+
+WHAT TO SAY
+
+Let’s make source grounding very simple. Here are two library rules. A student may borrow two books for seven days. They may renew once if nobody else has reserved the book.
+
+Now ask: how many books may a student borrow? We can answer two, and point to Rule 1. But what is the late-return fine? That information is not here. The correct answer is, “Not stated.”
+
+That small habit matters in a university. When the source is silent, we should identify the gap rather than create a rule that merely sounds plausible.
+
+DEMO CUE — DO NOT READ ALOUD
+Read the two rules, then the expected answers. Ask GPT includes the rules. The lesson is simple: a missing fact should stay missing.
+
+## 12 · Specify the shape of the answer
+
+WHAT TO SAY
+
+The same information can be presented in a paragraph or in a table. For follow-up work, the table is often easier to check.
+
+Our notes contain two actions. Registrar updates the checklist by 11 December. Finance checks fee wording by 12 December. We ask for one row per action, with an owner and a deadline. We also ask for undecided matters separately.
+
+That last instruction matters. Online payment was discussed, but not approved. A tidy table should help us preserve that distinction, rather than accidentally turn discussion into a decision.
+
+DEMO CUE — DO NOT READ ALOUD
+The prompt contains the notes. Compare the resulting two rows and the pending decision with the source.
+
+## 13 · Save instructions you can reuse
+
+WHAT TO SAY
+
+Most of us repeat the same preferences when we write notices. We want plain English, a clear action, a deadline and no invented details. We can save those preferences as a small reusable template.
+
+On the left are our notice-writing rules. On the right is a new task: a reminder about the Python lab. We paste the saved rules before the new facts. This helps us get a consistent style without explaining everything again.
+
+You can start with an ordinary note file. Reusable instructions do not need to depend on a special memory feature.
+
+DEMO CUE — DO NOT READ ALOUD
+Demonstrate a normal chat with the saved rules followed by a new request. This works by copy and paste and does not require a memory or custom-instructions feature.
+
+## 14 · Speak naturally. Confirm precisely.
+
+WHAT TO SAY
+
+You can explain a task in the language that feels natural to you, including a mixture of Urdu and English. The important part is confirming the details.
+
+In the stronger example, we specify the audience, the output language and the review boundary. We also ask AI to repeat the dates, names and required action before drafting. That is especially helpful with voice input, where a number or a room name may be heard incorrectly.
+
+Speak comfortably, then check precisely. Natural language should make the work easier without making important facts less clear.
+
+DEMO CUE — DO NOT READ ALOUD
+Read or dictate the brief. Both Ask GPT versions include the notice facts. Check names and numbers before accepting the output.
+
+## 15 · My AI-Powered Life
+
+WHAT TO SAY
+
+Let me show you how this looks in my own working day. The starting point is often a voice instruction rather than a long typed message. I describe what I need, review what has been prepared and decide what should happen next.
+
+The work may involve email, WhatsApp, business follow-ups or content for different platforms. The principle stays the same: preparing something and authorizing an action are separate steps.
+
+I’m going to leave the slides now and show you the workflow directly. As you watch, notice the instructions, the review points and where human approval is required.
+
+DEMO CUE — DO NOT READ ALOUD
+Introduce your voice-first Grokbot workflow, then switch to your external demonstration. Show voice instructions, communication, follow-ups and content creation with approval gates. Return to the next slide to begin Work Smarter.
+
+## 16 · Work Smarter
+
+WHAT TO SAY
+
+Let’s bring those ideas into everyday university administration. A useful first project does not need to be a large system. It might be a clearer circular, a checked leave tracker or more reliable meeting follow-up.
+
+In this chapter, we will use small fictional examples so that everyone can see the input and check the output. Our focus is practical: preserve facts, make gaps visible and keep the responsible officer in control. The goal is better service with less repetitive work, rather than faster production of unchecked documents.
+
+DEMO CUE — DO NOT READ ALOUD
+Introduce this chapter using the learning paragraph. Connect it to the previous topic, then move to the first worked example.
+
+## 17 · A circular that keeps the gaps visible
+
+WHAT TO SAY
+
+Here is a familiar office task: examinations move from 14 December to 18 December, and departments must submit revised schedules by 10 December.
+
+Those are the facts we have. We do not have the year, reference number or signatory. A useful draft should preserve the dates and clearly mark what is missing. It should not invent authority to make the document look finished.
+
+When we open the example, look for those gaps. The officer’s job is to confirm them, compare the draft with the cleared instructions and obtain approval before the notice is issued.
+
+DEMO CUE — DO NOT READ ALOUD
+Show missing information rather than inventing authority. Copy prompt, inspect dates, compare to the brief and ask the responsible office to confirm the year and signatory. Do not issue the sample.
+
+## 18 · From SOP to Word and PDF
+
+WHAT TO SAY
+
+An SOP explains how a process should work. AI can help organize an approved procedure into purpose, responsibilities, steps and records. It should not create missing rules on its own.
+
+In our transcript example, Registrar receives the request, checks the documents and routes the completed draft for approval. If the source does not state a fee or a turnaround time, those remain questions for the process owner.
+
+After the content is checked, we can format an editable Word version and a PDF if the tool supports it. Then open both and inspect the actual files. Formatting is useful, but it does not make a draft approved.
+
+DEMO CUE — DO NOT READ ALOUD
+If file generation is available, export both formats and open each. Otherwise copy into Word and export. Check page breaks, numbering, table wrapping and approval fields. A polished PDF remains a draft until authorized.
+
+## 19 · Build a spreadsheet you can explain
+
+WHAT TO SAY
+
+Let’s use numbers we can check without any special software. Employee E001 has twenty-four days of entitlement and has used eight. The balance is sixteen. The same subtraction applies to each row.
+
+Across the table, entitlement totals seventy-two days and usage totals thirty-eight. The remaining balance should therefore total thirty-four. That is our control check.
+
+AI can suggest the Excel formula, but we should test it. Try a normal row, then a blank or an unusual value. A blank may mean unknown; we should not silently treat it as zero.
+
+DEMO CUE — DO NOT READ ALOUD
+Download the CSV, open in Excel and enter =B2-C2 in D2 then fill down. Verify row 2 equals 16 and total balance equals 34. Change one used value to blank and discuss why it should be flagged, not silently treated as zero. No HR policy entitlement is implied.
+
+## 20 · A chart is only as good as its denominator
+
+WHAT TO SAY
+
+This example separates two questions that are easy to confuse. Computing has more enrolled students than Education. But does it have a higher enrollment rate?
+
+Computing has 120 enrollments from 240 applications. Education has 80 from 160. Both are fifty percent. The bar chart shows different volumes, while the rate is the same.
+
+So before asking AI for a dashboard, decide what question you are answering. Then check the numerator, denominator and totals. These numbers describe a snapshot; they do not tell us why students enrolled or why they did not.
+
+DEMO CUE — DO NOT READ ALOUD
+Create the chart in an approved spreadsheet tool. Reconcile 600 applications and 300 enrollments. All rates are 50%, even though bar lengths differ. Point out that volume and conversion answer different questions. No causal claim follows from the snapshot.
+
+## 21 · A practical use case for every office
+
+WHAT TO SAY
+
+Different offices have different tasks, but they share a useful pattern. Start with an approved source, ask for a reviewable output and name the person who checks it.
+
+Registrar might compare calendar dates. HR might flag leave exceptions. Finance might calculate a budget variance. Admissions might draft replies from published eligibility information. Examinations can check timetable clashes, QEC can organize evidence, and Administration can prepare an event checklist.
+
+Choose one narrow task first. It is easier to evaluate a small improvement properly than to promise an entire department will suddenly run itself.
+
+DEMO CUE — DO NOT READ ALOUD
+Use one concrete example from each row; do not skip offices. Ask each participant to choose a single task for later adaptation. For finance, explain that actual minus budget is a variance, while its cause needs evidence. These are illustrative workflows, not adopted DIHE processes.
+
+## 22 · One meeting. Three useful artifacts.
+
+WHAT TO SAY
+
+A single meeting often creates three pieces of follow-up work: minutes, an action tracker and an email. If we prepare them separately, details can drift.
+
+Our notes assign the checklist update to Registrar by 11 December and the fee wording check to Finance by 12 December. Online payment remains undecided. We give that one source to AI and ask for all three drafts.
+
+Now we compare them. The owners and dates must match everywhere. The email must not announce an unapproved decision. This is where AI can save repetitive effort while the secretary still verifies the record.
+
+DEMO CUE — DO NOT READ ALOUD
+Ask GPT includes the complete meeting notes. Inspect all three outputs for consistent owners, dates and the unapproved online payment decision.
+
+## 23 · Share the minimum authorized data
+
+WHAT TO SAY
+
+Before we upload anything, ask two questions: do I have permission, and does the tool really need this information?
+
+Removing a name is not always enough. A department, a unique role and an exact date may still identify someone. For a teaching demonstration, use invented records or reduce the details until the example serves its purpose.
+
+Public information, internal drafts and restricted records need different handling. Keep personal identifiers, medical information, bank details and confidential exam papers out of unapproved tools. The practical habit is simple: use the minimum permitted data for the task.
+
+DEMO CUE — DO NOT READ ALOUD
+Before a break, ask participants to save drafts locally in approved locations. Do not upload restricted data. Discuss permissions, retention, deletion and sharing links. Explain pseudonymization versus anonymization with an invented employee ID. This is operational guidance, not a substitute for institutional policy.
+
+## 24 · Teach Differently
+
+WHAT TO SAY
+
+Now let’s follow a teaching task from beginning to end. We will use first-year Python so that the examples connect instead of changing topic on every slide.
+
+We begin with what students should be able to do. That leads to the weekly plan, a lesson, a practice activity and an assessment. AI can help prepare each part, but the educator checks whether the parts actually fit together.
+
+Keep one question in mind: what will the student do that allows us to observe learning? A polished lesson plan is preparation. Student performance is the evidence.
+
+DEMO CUE — DO NOT READ ALOUD
+Introduce this chapter using the learning paragraph. Connect it to the previous topic, then move to the first worked example.
+
+## 25 · Teach differently, from end to end
+
+WHAT TO SAY
+
+Take one small learning goal: students should be able to total a list using a loop. We teach it by tracing the list two, four, six. Then students practice writing the function themselves.
+
+For assessment, we change the input to three and five. Can the student show why the answer is eight? Can they explain what the running total is doing?
+
+That is the connection on this slide. The explanation, practice and assessment all point to the same skill. AI can help us create the materials, but we need to check that we are testing what we intended to teach.
+
+DEMO CUE — DO NOT READ ALOUD
+Use this as the Teach Differently chapter opener. Connect a single CLO through explanation, practice and assessment; avoid showing a disconnected list of generated materials.
+
+## 26 · A complete 16-week course outline
+
+WHAT TO SAY
+
+Read this course from left to right. First come algorithms, variables, input and conditions. Then students learn loops, functions and lists. The midterm creates a checkpoint in week eight.
+
+After that, students work with strings, dictionaries, files and tests. The final phase brings those skills into a small project, a demonstration and the final exam.
+
+We are not asking AI to produce sixteen unrelated topics. We are asking for a sensible learning progression. When we generate the expanded plan, check the contact hours, the assessment dates and the evidence of learning for each week.
+
+DEMO CUE — DO NOT READ ALOUD
+Walk through all 16 weeks. Ask GPT includes course hours and CLOs. Check progression: basics before loops, functions before project work.
+
+## 27 · Make learning outcomes observable
+
+WHAT TO SAY
+
+“Understand Python loops” sounds reasonable, but how would we know that a student has achieved it? The stronger outcome tells us what to observe.
+
+Write a function that totals a list. Test it with two, four, six and with an empty list. Explain the steps. Now we have code, outputs and reasoning that can be assessed.
+
+The same idea helps with CLO and PLO mapping. We should be able to explain why an outcome supports a program goal and what evidence demonstrates the link. A large mapping table is not useful if the links have no clear reason.
+
+DEMO CUE — DO NOT READ ALOUD
+Demonstrate the Before and After task. Explain that observable output makes the learning goal assessable.
+
+## 28 · Prepare the lesson, then the activity
+
+WHAT TO SAY
+
+Here is a lesson we can imagine teaching tomorrow. We begin by asking students to predict a total. Then we trace the code together. Students practice in pairs, test a new list and finish by explaining a bug.
+
+Look at the code on the right. The total starts at zero before the loop. Each value is added to that running total. If we reset total inside the loop, the answer changes.
+
+That gives us a useful misconception to teach. AI can propose the lesson structure, but we should run the code and check whether the activity reveals the students’ thinking.
+
+DEMO CUE — DO NOT READ ALOUD
+Check the total is 50 minutes. Run the code, then deliberately reset total inside the loop to demonstrate the misconception.
+
+## 29 · Research support with traceable evidence
+
+WHAT TO SAY
+
+Suppose our research question is whether code-tracing activities help first-year students understand Python loops. AI can help us turn that question into search terms and selection criteria.
+
+It can also prepare the structure of an evidence table. But if we have not supplied any verified papers, the table should not magically contain studies and findings. At that stage, an empty table is the honest result.
+
+We still need to open the papers, verify the authors and read the relevant passages. Use AI to organize the inquiry, then keep the evidence traceable to the research itself.
+
+DEMO CUE — DO NOT READ ALOUD
+Ask GPT runs without a file. Open Google Scholar separately using the search terms if desired. Only add findings after opening and reading the actual paper.
+
+## 30 · An exam blueprint before exam questions
+
+WHAT TO SAY
+
+Before we ask AI to write an exam, we should decide what the exam needs to measure. Here, section A asks students to trace code, section B asks them to debug, and section C asks them to write and test a function.
+
+The marks total one hundred. The time totals one hundred and twenty minutes. Those are checks we can perform immediately.
+
+We also specify intended difficulty and outcome coverage. Then we ask for sample questions that fit the plan. If we generate questions first and think about coverage later, it is easier to end up with a polished paper that measures the wrong things.
+
+DEMO CUE — DO NOT READ ALOUD
+Explain the section examples before opening GPT. Difficulty is a design target, not a measured statistic. Check sums, coverage and ambiguity. No real confidential paper is supplied.
+
+## 31 · Mark the reasoning you want to see
+
+WHAT TO SAY
+
+Let’s make the marking guide as concrete as the question. We ask for a function that totals a list. Two marks go to initialization, four to the loop and return, two to tests, and two to explanation.
+
+This tells students what matters. We are looking for a correct method, useful tests and an explanation they can defend.
+
+It also helps us judge partial credit fairly. A small syntax mistake is different from replacing the running total with each new value. AI can draft the guide, but the teacher should review alternatives and moderate the marking before using it.
+
+DEMO CUE — DO NOT READ ALOUD
+Read the 10-mark allocation. Distinguish a minor syntax slip from a wrong accumulation method. The authorized teacher moderates and awards final marks.
+
+## 32 · Education in the AI Era
+
+WHAT TO SAY
+
+We have seen how AI can help us prepare work. Now comes a harder question: what should count as evidence of a student’s learning?
+
+If a tool can produce a fluent answer, the final document alone may tell us less than it used to. That does not mean every student is misusing AI. It means we need clearer task boundaries and better evidence.
+
+In this chapter, we will look at detector limitations, practical checks of understanding and assignment designs that make reasoning and development visible. The aim is fair assessment, not suspicion as a default.
+
+DEMO CUE — DO NOT READ ALOUD
+Introduce this chapter using the learning paragraph. Connect it to the previous topic, then move to the first worked example.
+
+## 33 · A detector score is not a verdict
+
+WHAT TO SAY
+
+These tools include Turnitin, GPTZero, ZeroGPT and Copyleaks. GPTZero and ZeroGPT are separate products, despite the similar names.
+
+A detector result is a signal that may need further review. It does not explain a student’s whole writing process. A false positive flags human work as AI; a false negative misses AI-generated work. We should also distinguish AI detection from similarity checking.
+
+Before making a decision about a student, look at the actual work, the task rules and other evidence. Give the student an opportunity to explain, and follow the institution’s established process. A score alone is not a verdict.
+
+DEMO CUE — DO NOT READ ALOUD
+Spend 4 minutes. Explain false positive: human text flagged as AI; false negative: AI text missed. Do not compare vendor percentages as if the tests were equivalent. Snapshot of primary guidance checked 8 December 2026. Open sources online or use this saved summary offline. Follow the institution’s actual integrity process.
+
+## 34 · Verify learning through the process
+
+WHAT TO SAY
+
+Instead of asking only, “Did AI write this?”, ask, “Can the student explain and apply the idea?”
+
+For our Python example, ask why the total starts at zero before the loop. Ask what changed between the first and second drafts. Then give a fresh input, three and five, and ask the student to trace the answer.
+
+These are specific checks of understanding. They can be oral or written, with appropriate accommodations. Version history can help, but missing history alone is not proof of misconduct. We are gathering learning evidence, not relying on one shortcut.
+
+DEMO CUE — DO NOT READ ALOUD
+Use examples as learning checks, not an accusation. Give students time and accommodations to explain their reasoning.
+
+## 35 · Three categories of AI use
+
+WHAT TO SAY
+
+The boundary should depend on the assessment. In a restricted task, students might trace a loop independently in class, without AI. The purpose is to observe their own tracing skill.
+
+In an assisted task, they might ask AI to explain an error message, then write their own correction and disclose the help. In an integrated task, we intentionally give them AI-generated code and assess how they test, criticize and improve it.
+
+These are different learning designs. Students need to know the rule before they begin, along with the evidence they must submit and how it will be marked.
+
+DEMO CUE — DO NOT READ ALOUD
+These are course-design examples for faculty review. Explain that each assessment can have a different AI boundary.
+
+## 36 · Redesign the task: Business + Economics
+
+WHAT TO SAY
+
+The principle applies beyond computer science. In Business, a generic marketing plan can become a comparison between two options for a specific fictional retailer. The student has to justify a budget and defend a choice.
+
+In Economics, a general essay about inflation can become a reproducible calculation using a supplied price basket. The student shows the index, changes an assumption and explains what the numbers do and do not establish.
+
+In both cases, we move toward situated decisions and checkable reasoning. The task becomes more meaningful because the student must do something with the evidence.
+
+DEMO CUE — DO NOT READ ALOUD
+Spend 5 minutes, demonstrate both pairs with tabs. Business evidence: budget reconciliation and trade-off. Economics evidence: reproducible index and sensitivity analysis. Supplied data must be fictional or authorized. Both redesigns are illustrative proposals for faculty review.
+
+## 37 · Redesign the task: CS + English
+
+WHAT TO SAY
+
+For Computer Science, a working app is only part of the evidence. We can also ask for an edge-case test, a code change and an explanation of a bug. That helps us see whether the student understands the program.
+
+For English, we can ask students to compare two readings of a passage and defend each using its wording. Draft checkpoints and a short revision commentary reveal their interpretive choices.
+
+The evidence differs by discipline. What stays the same is the design question: what would let us observe the learning, rather than judge only the final polish?
+
+DEMO CUE — DO NOT READ ALOUD
+Spend 5 minutes. For CS, request a changed requirement during the walkthrough, with accommodations. For English, check that quoted passage evidence supports the interpretation. Neither coding speed nor speaking style should substitute for the intended outcome. All assignment examples are proposed concepts.
+
+## 38 · Research Methodology: defend the method
+
+WHAT TO SAY
+
+A research proposal can sound impressive while leaving its key decisions unexplained. So we ask students to defend those decisions.
+
+For our code-tracing question, why choose this group of beginners? What would the before-and-after tasks measure? What other explanation could account for an improvement? What permissions would be needed before collecting data?
+
+AI can help a student think through those questions, but it should not invent participants, results, references or ethics approval. A stronger submission includes a search trail, method rationale, limitations and a clear explanation of the choices that need supervisor review.
+
+DEMO CUE — DO NOT READ ALOUD
+Spend 4 minutes. Show a sample question and explain the choice between convenience and purposive sampling without inventing a real study. Check consent and ethics requirements with the institution. This redesign assesses method reasoning rather than a polished proposal alone.
+
+## 39 · Use AI to ask better questions
+
+WHAT TO SAY
+
+AI does not always need to give an answer. It can help a student think by asking a better question.
+
+Our tutor prompt begins with something small: what should total equal before the loop? The tutor waits for an attempt, gives a hint and asks the student to justify the next step. Later it offers a fresh list and an empty-list test.
+
+That is useful only if the learner is still doing the reasoning. The Bloom examples on the left remind us to design different kinds of thinking, from recalling syntax to defending tests and creating a solution.
+
+DEMO CUE — DO NOT READ ALOUD
+Demonstrate two tutor turns. Bloom describes the type of thinking; it does not automatically determine difficulty.
+
+## 40 · Reward evidence. Require disclosure.
+
+WHAT TO SAY
+
+If we want students to show reasoning and verification, the rubric should reward those things. Here we give weight to reasoning, evidence, process, verification and disclosure.
+
+A disclosure should be specific. “I used AI” tells us very little. A better statement explains which tool was used, for what purpose, what the student checked and what they changed or rejected.
+
+This should connect to the published task rules. We are looking for honest, useful evidence of the student’s work, not a decorative paragraph added at the end. Clear expectations make the process easier for students and markers.
+
+DEMO CUE — DO NOT READ ALOUD
+Spend 5 minutes. Explain strong/partial/limited anchors for reasoning: justified trade-offs / partially supported choice / unsupported assertion. Evidence: verified and relevant / partly checked / unsupported. Process: traceable checkpoints / incomplete trail / absent explanation. Verification: finds and corrects errors / limited checks / unverified. Disclosure: specific and honest / vague / absent. Missing disclosure is handled under actual course rules, not an invented sanction.
+
+## 41 · The Intelligent University
+
+WHAT TO SAY
+
+So far, we have improved individual tasks. Now let’s look at coordination across offices. A university has many sources, responsibilities and approval points. That makes shared knowledge and careful handoffs especially important.
+
+We will explore a proposed design, not describe an existing university system. First comes controlled information. Then we can imagine specialist agents supporting different offices, with a coordinator tracking the work.
+
+We will make this concrete through a monthly report, an event and a small fictional dashboard. Keep watching for the same questions: where did the information come from, who can see it and who approves the action?
+
+DEMO CUE — DO NOT READ ALOUD
+Introduce this chapter using the learning paragraph. Connect it to the previous topic, then move to the first worked example.
+
+## 42 · The intelligent university begins with knowledge
+
+WHAT TO SAY
+
+Before we give an agent more responsibility, we need to know where the correct information lives. If different offices use different versions of a procedure, AI can simply make the confusion faster.
+
+A knowledge workspace can organize readable documents. A database can hold structured records and permissions. A dashboard can show the tasks and review queue. The named products here are possible tools, not a prescribed solution.
+
+The foundation is ownership: which version is current, who approved it and who may access it? That foundation matters more than how impressive the interface looks.
+
+DEMO CUE — DO NOT READ ALOUD
+Spend 3 minutes. Explain that product names are implementation options, not endorsements or deployed DIHE systems. Confirm permissions and contracts before choosing technology. A vector search index should inherit source access and refresh on document changes.
+
+## 43 · One coordinator. Seven specialist roles.
+
+WHAT TO SAY
+
+Imagine a coordinator that receives a management request and breaks it into work for the right offices. HR checks staffing, Finance checks budget figures, Registrar checks records, and the other specialists handle their own authorized areas.
+
+The central database gives the work shared identifiers and a place to track state. It does not mean every agent can read every record. Each role still needs limited access.
+
+The coordinator can assemble drafts and flag missing dependencies. It should not bypass the authority of the people responsible for hiring, payments, grades or official policy. This is a proposed architecture for supervised work.
+
+DEMO CUE — DO NOT READ ALOUD
+Spend 4 minutes tracing an inquiry from coordinator to Registrar and Finance. Each specialist sees only authorized fields. Shared storage does not mean universal access. Use role permissions, scoped service credentials, schema checks, trusted source retrieval and audit events. Human authority remains outside the agent layer.
+
+## 44 · Workflow 01 · monthly management report
+
+WHAT TO SAY
+
+Let’s use a report with figures we can all check. Registrar submits three hundred enrolled students and twelve transcript requests. HR reports twenty-four staff and two vacancies. Finance reports a budget of one hundred thousand rupees and actual spending of ninety-two thousand.
+
+The variance is eight thousand under budget. We can calculate that. We cannot invent the reason. QEC’s feedback evidence is also missing, and that gap should remain visible.
+
+The coordinator’s useful job is to bring these inputs together, show the checks and request the missing evidence. Management still approves the report before release.
+
+DEMO CUE — DO NOT READ ALOUD
+Explain the proposed coordination with numbers everyone can check. Ask GPT includes all fictional updates. Missing QEC evidence stays visible.
+
+## 45 · Workflow 02 · university event
+
+WHAT TO SAY
+
+Now imagine a computing seminar for one hundred people. Hall A holds one hundred and twenty. The date has no calendar clash. The budget limit is fifty thousand rupees.
+
+Refreshments, AV and printing total thirty-five thousand, leaving fifteen thousand. That remaining balance is a calculation, not permission to spend it.
+
+Different offices contribute different checks: venue and AV, staffing, invitations and feedback. The coordinator can prepare a shared checklist and invitation draft. The event owner still confirms the commitments and exact message before anything is sent. That is coordination with clear responsibility.
+
+DEMO CUE — DO NOT READ ALOUD
+Explain the proposed event workflow using this shared brief. Check 35,000 total and 15,000 remaining. The demo must not contact anyone.
+
+## 46 · Operations, with a human at the controls
+
+WHAT TO SAY
+
+This dashboard is a fictional demonstration. It shows tasks, departments, deadlines, dependencies and approval stages.
+
+I’ll first try to advance a task before its dependencies are approved. The dashboard should block it. Then we will move the earlier tasks from draft to review and approval, and try again. Notice how a dependency makes the reason for the delay visible.
+
+The buttons simulate an authorized officer’s action; they are not a real security system. The useful idea is to make pending work, required evidence and approval responsibility visible rather than hiding them in scattered messages.
+
+DEMO CUE — DO NOT READ ALOUD
+Spend 5 minutes. Try approving consolidation before department checks: the dashboard should block it. Move upstream tasks through Review to Approved; then consolidate and approve release. Switch to the event scenario and show venue/date and budget dependencies. State that buttons are simulation controls, not real identity or access control. Export the fictional tracker if useful.
+
+## 47 · Governance is the operating system
+
+WHAT TO SAY
+
+A working demonstration is the beginning of a pilot, not the end of governance. We still need limited permissions, named reviewers and a record of what happened.
+
+Start with one process and fictional data. Check accuracy, exceptions and the time spent reviewing, not just the time spent generating. Test what happens when information is missing, access is denied or a source contains a misleading instruction.
+
+Then ask whether the process is safe and useful enough to expand. The software may prepare work, but responsibility remains with the institution and its authorized people.
+
+DEMO CUE — DO NOT READ ALOUD
+Spend 2 minutes. Set pilot success criteria: factual accuracy, time saved with review included, privacy incidents and unresolved exceptions. Test prompt injection from email/attachments, permission failures and revoked access. Log only necessary data. End with the principle that responsibility does not transfer to software.
+
+## 48 · The future is human-led.
+
+WHAT TO SAY
+
+I want to leave you with one practical thought. The future of higher education is not about replacing teachers or administrators with AI. It is about helping people teach, research and serve with greater clarity, creativity and care.
+
+You do not need to transform everything tomorrow. Choose one task. Give it a clear brief. Use permitted information. Check the result. Name the person responsible for approval. Then improve the process from what you learn.
+
+That is a realistic place to begin. Thank you to DIHE and to everyone who has brought their own experience and questions into this workshop.
+
+DEMO CUE — DO NOT READ ALOUD
+Use the final five minutes to invite each person to choose one supervised workflow and its accountable reviewer. Reaffirm that all proposed frameworks require institutional review. Thank DIHE and participants. Appendix prompts are optional reference material. No registration form or poll is included.
+
+## A1 · A1 · reusable prompt library
+
+WHAT TO SAY
+
+These are reference templates you can take away. The important part is not the exact wording. It is the structure: a clear task, relevant source material, a useful output and a review boundary.
+
+For a circular, preserve the approved facts and show missing details. For a course plan, connect the weeks to outcomes and evidence. For feedback, use the rubric and point to the student’s actual work.
+
+Adapt the template to your role and keep its owner clear. A saved prompt becomes useful when it reflects a real, repeatable task rather than a collection of impressive-sounding instructions.
+
+DEMO CUE — DO NOT READ ALOUD
+Optional reference. Copy a template only after supplying authorized sources. Encourage owners to version reusable briefs. Preserve the review boundary.
+
+## A2 · A2 · a spreadsheet safety check
+
+WHAT TO SAY
+
+Use this checklist whenever AI helps with a spreadsheet. First, understand the rows, columns, units and reporting period. Then test the formula on an ordinary case and an awkward one.
+
+Our normal example is twenty-four minus eight equals sixteen. Our control total is seventy-two minus thirty-eight equals thirty-four. If the output does not reconcile, investigate before making a chart.
+
+Also ask what a blank means and whether the formula matches the actual policy. A spreadsheet is useful when someone else can follow the calculation, not merely when its dashboard looks professional.
+
+DEMO CUE — DO NOT READ ALOUD
+Optional reference. Explain that model-written formulas should be tested in the actual workbook and against policy. Verify locale separators and rounding.
+
+## A3 · A3 · assessment redesign checklist
+
+WHAT TO SAY
+
+Before releasing an assessment, check whether students can understand the learning goal, the AI boundary, the evidence they need to submit and the marking criteria.
+
+During the work, collect checkpoints you can actually sustain. That might be a draft, a test result or a short reflection. During review, look at the student’s reasoning and supporting evidence, and give them a fair opportunity to explain concerns.
+
+The aim is a manageable assessment design. We do not need to collect every possible trace of activity. We need enough meaningful evidence to judge the intended learning fairly.
+
+DEMO CUE — DO NOT READ ALOUD
+Optional reference. These are design suggestions, not DIHE or HEC policy. Faculty and academic governance approve any assessment changes.
+
+## A4 · A4 · sources & offline reference
+
+WHAT TO SAY
+
+This appendix records the primary detector guidance used for the presentation. It is here so you can check the wording and revisit the sources after the workshop.
+
+Keep the distinction clear: vendor documentation explains its own product and testing. It is not automatically an independent comparison between tools. Features and guidance can also change.
+
+The main teaching point remains the same: do not use a score alone to decide misconduct. Look at the actual work, the assessment rules and the wider evidence, and follow the institution’s established process.
+
+DEMO CUE — DO NOT READ ALOUD
+The saved takeaways provide offline reference. Sources are vendor documentation, not independent comparative validation. This deck does not include copied articles or personal student writing. No score alone establishes misconduct.
+
+## A5 · A5 · put one workflow into practice
+
+WHAT TO SAY
+
+If you want a starting point after today, use this small checklist. Choose a recurring task. Identify the approved sources and the minimum data needed. Ask for an editable result whose gaps are visible.
+
+Then verify it. Check the facts, calculations, sources or learning outcomes that matter for that task. Name the reviewer before any official action.
+
+Finally, look at what improved. Did the result become more accurate, clearer or easier to follow? Did you save time after including review? One useful, supervised improvement gives you a better foundation for the next one.
+
+DEMO CUE — DO NOT READ ALOUD
+Use this checklist to plan a supervised workflow. Define success before expanding to additional departments or tasks.

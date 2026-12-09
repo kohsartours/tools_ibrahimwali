@@ -6,10 +6,13 @@ import {
   ScanSearch,
   Calculator,
   QrCode,
+  Sparkles,
   Star,
 } from "lucide-react";
 import { TOOL_CATEGORIES, type ToolDefinition } from "../data/tools";
+import { audienceLabel } from "../data/ai-prompts";
 const icons = {
+  ai: Sparkles,
   image: Image,
   text: Type,
   developer: Braces,
@@ -27,6 +30,7 @@ export default function ToolCard({
   onSave: () => void;
 }) {
   const Icon = icons[tool.category];
+  const tags = tool.tags?.length ? tool.tags : [];
   return (
     <article className="tool-card">
       <div className="card-top">
@@ -49,9 +53,24 @@ export default function ToolCard({
         </h3>
         <p>{tool.description}</p>
       </a>
-      <a className="category-label" href={`/category/${tool.category}`}>
-        {TOOL_CATEGORIES[tool.category].label}
-      </a>
+      {tags.length > 0 ? (
+        <div className="tool-tags" aria-label="Best for">
+          {tags.map((tag) => (
+            <a
+              key={tag}
+              className="tool-tag"
+              href={`/category/ai?tag=${encodeURIComponent(tag)}`}
+              title={`AI prompts best for ${audienceLabel(tag)}`}
+            >
+              {audienceLabel(tag)}
+            </a>
+          ))}
+        </div>
+      ) : (
+        <a className="category-label" href={`/category/${tool.category}`}>
+          {TOOL_CATEGORIES[tool.category].label}
+        </a>
+      )}
     </article>
   );
 }
