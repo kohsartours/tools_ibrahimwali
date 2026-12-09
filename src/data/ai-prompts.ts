@@ -20,7 +20,8 @@ export type AiAudienceTag =
   | "sales"
   | "operations"
   | "design"
-  | "legal";
+  | "legal"
+  | "social";
 
 export const AI_AUDIENCE_TAGS: Record<
   AiAudienceTag,
@@ -69,6 +70,11 @@ export const AI_AUDIENCE_TAGS: Record<
   marketing: {
     label: "Marketing",
     blurb: "Landing pages, ads, social captions, and brand voice.",
+  },
+  social: {
+    label: "Social Media",
+    blurb:
+      "Platform-native posts for LinkedIn, X, Instagram, Facebook, TikTok, and more.",
   },
   writers: {
     label: "Writers",
@@ -126,7 +132,7 @@ const PROMPT_TAGS: Record<string, AiAudienceTag[]> = {
   "ai-blog-outline-prompt": ["writers", "seo", "marketing"],
   "ai-seo-meta-prompt": ["seo", "marketing", "writers"],
   "ai-product-description-prompt": ["marketing", "founders", "writers"],
-  "ai-social-captions-prompt": ["marketing", "creators"],
+  "ai-social-captions-prompt": ["social", "marketing", "creators"],
   "ai-press-release-prompt": ["marketing", "founders", "office"],
   "ai-job-description-prompt": ["hiring", "office"],
   "ai-cover-letter-prompt": ["students", "hiring", "writers"],
@@ -187,6 +193,23 @@ const PROMPT_TAGS: Record<string, AiAudienceTag[]> = {
   "ai-nda-checklist-prompt": ["legal", "office", "founders"],
   "ai-meeting-agenda-prompt": ["office", "operations", "sales"],
   "ai-grant-application-prompt": ["writers", "founders", "finance"],
+  "ai-linkedin-post-prompt": ["social", "marketing", "founders", "writers"],
+  "ai-x-post-prompt": ["social", "marketing", "creators", "founders"],
+  "ai-instagram-caption-prompt": ["social", "marketing", "creators"],
+  "ai-facebook-post-prompt": ["social", "marketing", "support", "office"],
+  "ai-multi-platform-post-prompt": ["social", "marketing", "creators", "founders"],
+  "ai-reels-script-prompt": ["social", "creators", "marketing"],
+  "ai-tiktok-script-prompt": ["social", "creators", "marketing"],
+  "ai-youtube-metadata-prompt": ["social", "creators", "seo", "marketing"],
+  "ai-threads-post-prompt": ["social", "marketing", "creators", "writers"],
+  "ai-reddit-post-prompt": ["social", "marketing", "research", "founders"],
+  "ai-pinterest-pin-prompt": ["social", "marketing", "seo", "creators"],
+  "ai-carousel-slides-prompt": ["social", "marketing", "creators", "design"],
+  "ai-hashtag-strategy-prompt": ["social", "marketing", "seo", "creators"],
+  "ai-content-calendar-prompt": ["social", "marketing", "operations", "creators"],
+  "ai-social-bio-prompt": ["social", "marketing", "founders", "writers"],
+  "ai-community-reply-prompt": ["social", "support", "marketing", "office"],
+  "ai-whatsapp-broadcast-prompt": ["social", "marketing", "support", "sales"],
 };
 
 export type AiPromptMeta = {
@@ -198,6 +221,8 @@ export type AiPromptMeta = {
   related: string[];
   template: string;
   defaults: Record<string, string>;
+  /** Fields that are removed from the prompt when left blank. */
+  optional?: string[];
   howTo: string[];
   faqs: ToolFaq[];
   benefits: string[];
@@ -383,7 +408,7 @@ const PLACEHOLDER_HINTS: Record<string, string> = {
   SLIDES: "Target number of pitch slides.",
   SOLUTION: "Your solution statement for the pitch or proposal.",
   SOURCE: "Paste the source text or procedure the answer must use.",
-  "SOURCE LANG": "Language of the input text.",
+  "SOURCE LANG": "Language of the input text. Pick from the list or type it; use “Auto-detect from the text” if you are unsure.",
   SPEAKER: "Name of the person who would give the quote.",
   STACK: "Language and framework of the code under review.",
   STAGE: "Reminder or process stage (first notice, second reminder, final).",
@@ -394,7 +419,7 @@ const PLACEHOLDER_HINTS: Record<string, string> = {
   SYSTEMS: "Systems and access a new hire needs.",
   TABLE: "Paste a CSV-like table for analysis.",
   TARGET: "Function, module, or language pair being targeted.",
-  "TARGET LANG": "Language to translate into.",
+  "TARGET LANG": "Language to translate into — pick from 90 options or type a dialect of your own.",
   TEAM: "Team name for OKRs or onboarding.",
   TEXT: "Paste the text to rewrite or translate.",
   "TIME LIMIT": "Speaking or reading time in minutes.",
@@ -412,6 +437,26 @@ const PLACEHOLDER_HINTS: Record<string, string> = {
   WEDGE: "Why you win a narrow beachhead market.",
   "WEEK COUNT": "Number of weeks in the course plan.",
   WHY: "Why this company or opportunity, using real facts.",
+  // Response controls — optional on every prompt.
+  "WORD LIMIT": "Optional. Maximum words in the answer. Leave blank and no length limit is sent at all.",
+  "DETAIL LEVEL": "Optional. How deep the answer should go. Leave blank to let the assistant decide.",
+  "OUTPUT LANGUAGE": "Optional. Pick from 90 languages or type your own (including a dialect or mix like “Roman Urdu”). The answer comes back in that language's own script and idiom. Leave blank to answer in the prompt's language.",
+  "READING LEVEL": "Optional. Vocabulary and sentence complexity for the reader. Leave blank to skip.",
+  // Social and content fields.
+  "POST GOAL": "What this post should achieve: saves, replies, qualified clicks, signups — pick one.",
+  POV: "Your actual opinion or angle. This is what makes the post yours instead of generic.",
+  "EMOJI RULE": "Optional. How many emoji and where. Leave blank to send no emoji instruction.",
+  LINK: "Optional. The URL to include. Leave blank and the link line is removed from the prompt.",
+  VISUAL: "Describe what is genuinely in your image or video so captions and alt text stay honest.",
+  SURFACE: "Where it posts: business Page, Group, Channel, or broadcast list.",
+  "HOOK STYLE": "Optional. Hook angle to lead with: problem callout, result first, or mild contrarian.",
+  KEYWORDS: "Optional. Supporting keywords to work in naturally — never as a comma dump.",
+  SUBREDDIT: "The exact subreddit, e.g. r/productivity. Style and rules differ sharply between them.",
+  DISCLOSURE: "Your honest relationship to the subject (founder, employee, customer, none).",
+  PILLARS: "Recurring content themes you post about, separated by commas.",
+  CADENCE: "Posts per week per platform that you can genuinely sustain.",
+  COMMENT: "Paste the comment or DM exactly as received, including tone.",
+  SENTIMENT: "How the sender feels: curious, sceptical, frustrated, abusive.",
 };
 
 /** Tip text for a placeholder field; includes the example prefill when present. */
@@ -439,11 +484,185 @@ const PROMPT_MARKERS = new Set([
   "POLICY CHECK",
 ]);
 
+const PLACEHOLDER_PATTERN = /\[([A-Z0-9][A-Z0-9_ /-]{0,60})\]/g;
+
+/** Optional controls appended to every prompt; blank ones drop out entirely. */
+export const GLOBAL_OPTIONAL_KEYS = [
+  "WORD LIMIT",
+  "DETAIL LEVEL",
+  "OUTPUT LANGUAGE",
+  "READING LEVEL",
+] as const;
+
+/**
+ * Languages offered for output and translation fields. The most requested sit
+ * at the top; the rest are alphabetical. Fields stay free-text, so a language
+ * or dialect that is missing can still be typed in.
+ */
+export const LANGUAGE_CHOICES = [
+  "English",
+  "Spanish",
+  "French",
+  "German",
+  "Arabic",
+  "Urdu",
+  "Hindi",
+  "Chinese (Simplified)",
+  "Portuguese (Brazil)",
+  "Russian",
+  "Japanese",
+  "Indonesian",
+  "Afrikaans",
+  "Albanian",
+  "Amharic",
+  "Armenian",
+  "Azerbaijani",
+  "Basque",
+  "Belarusian",
+  "Bengali",
+  "Bosnian",
+  "Bulgarian",
+  "Burmese",
+  "Catalan",
+  "Chinese (Traditional)",
+  "Croatian",
+  "Czech",
+  "Danish",
+  "Dutch",
+  "Estonian",
+  "Filipino (Tagalog)",
+  "Finnish",
+  "Georgian",
+  "Greek",
+  "Gujarati",
+  "Haitian Creole",
+  "Hausa",
+  "Hebrew",
+  "Hungarian",
+  "Icelandic",
+  "Igbo",
+  "Irish",
+  "Italian",
+  "Javanese",
+  "Kannada",
+  "Kazakh",
+  "Khmer",
+  "Kinyarwanda",
+  "Korean",
+  "Kurdish (Kurmanji)",
+  "Kyrgyz",
+  "Lao",
+  "Latvian",
+  "Lithuanian",
+  "Macedonian",
+  "Malay",
+  "Malayalam",
+  "Maltese",
+  "Marathi",
+  "Mongolian",
+  "Nepali",
+  "Norwegian (Bokmål)",
+  "Odia",
+  "Pashto",
+  "Persian (Farsi)",
+  "Polish",
+  "Portuguese (Portugal)",
+  "Punjabi (Gurmukhi)",
+  "Punjabi (Shahmukhi)",
+  "Romanian",
+  "Roman Urdu",
+  "Serbian",
+  "Sindhi",
+  "Sinhala",
+  "Slovak",
+  "Slovenian",
+  "Somali",
+  "Swahili",
+  "Swedish",
+  "Tamil",
+  "Telugu",
+  "Thai",
+  "Turkish",
+  "Ukrainian",
+  "Uzbek",
+  "Vietnamese",
+  "Welsh",
+  "Xhosa",
+  "Yoruba",
+  "Zulu",
+];
+
+/** Preset choices for select-style fields. */
+export const PLACEHOLDER_CHOICES: Record<string, string[]> = {
+  "WORD LIMIT": [
+    "50",
+    "100",
+    "150",
+    "200",
+    "300",
+    "500",
+    "800",
+    "1200",
+    "2000",
+  ],
+  "DETAIL LEVEL": [
+    "Brief — essentials only",
+    "Standard — balanced detail",
+    "Deep dive — thorough with reasoning summary",
+  ],
+  "READING LEVEL": [
+    "Plain language (grade 8)",
+    "Professional (grade 10–12)",
+    "Expert / technical",
+  ],
+  "OUTPUT LANGUAGE": LANGUAGE_CHOICES,
+  "TARGET LANG": LANGUAGE_CHOICES,
+  "SOURCE LANG": ["Auto-detect from the text", ...LANGUAGE_CHOICES],
+  PLATFORM: [
+    "LinkedIn",
+    "X (Twitter)",
+    "Instagram",
+    "Facebook",
+    "TikTok",
+    "YouTube",
+    "Threads",
+    "Reddit",
+    "Pinterest",
+    "WhatsApp Channel",
+  ],
+};
+
+/** Wraps a region that is removed entirely when none of its options are set. */
+const BLOCK_START = "<!--optional-->";
+const BLOCK_END = "<!--/optional-->";
+
+const RESPONSE_CONTROLS = `${BLOCK_START}
+Response controls — these are hard requirements, not suggestions:
+Hard word limit: [WORD LIMIT] words. Do not exceed it; cut detail rather than running long.
+Depth: [DETAIL LEVEL]
+Write the entire answer in [OUTPUT LANGUAGE], using that language's own script, idiom, and punctuation — not a literal translation of English phrasing. Keep proper nouns, brand names, and code unchanged.
+Reading level: [READING LEVEL]
+${BLOCK_END}`;
+
+const QUALITY_BAR = `Operating rules:
+- Think it through internally; return only the finished, decision-ready output.
+- Use only the facts I gave you. Never invent names, numbers, quotes, sources, dates, or results; write unknowns as [TO CONFIRM].
+- Be concrete and specific. No filler, no hype, no restating this prompt.
+- Follow every format instruction exactly; if two conflict, follow the more specific one and say so in one line.
+- If something essential is missing, ask up to 2 questions before answering; otherwise state your assumptions and proceed.
+- Review your own draft once, fix its weakest part, and return only the improved version.
+- End with two short lines: "Assumptions:" and "Not verified:".`;
+
+/** Compose the full prompt sent to an assistant: brief + controls + quality bar. */
+export function composeTemplate(base: string) {
+  return `${base.trim()}\n\n${RESPONSE_CONTROLS}\n\n${QUALITY_BAR}\n`;
+}
+
 /** Extract unique [PLACEHOLDER] keys in document order. */
 export function extractPlaceholders(template: string): string[] {
   const keys: string[] = [];
   const seen = new Set<string>();
-  for (const match of template.matchAll(/\[([A-Z0-9][A-Z0-9_ /-]{0,60})\]/g)) {
+  for (const match of template.matchAll(PLACEHOLDER_PATTERN)) {
     const key = match[1];
     if (PROMPT_MARKERS.has(key) || seen.has(key)) continue;
     seen.add(key);
@@ -452,18 +671,63 @@ export function extractPlaceholders(template: string): string[] {
   return keys;
 }
 
-/** Replace editable [KEY] tokens; markers and unknown keys stay as-is. */
+const isBlank = (v: string | undefined) => !v || v.trim() === "";
+
+function substitute(line: string, values: Record<string, string>) {
+  return line.replace(PLACEHOLDER_PATTERN, (full, key) => {
+    if (PROMPT_MARKERS.has(key)) return full;
+    if (!Object.prototype.hasOwnProperty.call(values, key)) return full;
+    // Empty required values keep the bracket so gaps stay visible.
+    return isBlank(values[key]) ? full : values[key];
+  });
+}
+
+/**
+ * Replace editable [KEY] tokens.
+ * A line is dropped when one of its optional placeholders is blank, and an
+ * optional block is dropped entirely when none of its options were filled, so
+ * unused controls (like a word limit) never reach the assistant.
+ */
 export function fillPromptTemplate(
   template: string,
   values: Record<string, string>,
+  optionalKeys: Iterable<string> = GLOBAL_OPTIONAL_KEYS,
 ) {
-  return template.replace(/\[([A-Z0-9][A-Z0-9_ /-]{0,60})\]/g, (full, key) => {
-    if (PROMPT_MARKERS.has(key)) return full;
-    if (!Object.prototype.hasOwnProperty.call(values, key)) return full;
-    const v = values[key];
-    // Empty values keep the bracket so missing inputs stay visible.
-    return v.trim() === "" ? full : v;
-  });
+  const optional = new Set(optionalKeys);
+  const lineSurvives = (line: string) =>
+    ![...line.matchAll(PLACEHOLDER_PATTERN)].some(
+      ([, key]) =>
+        optional.has(key) && !PROMPT_MARKERS.has(key) && isBlank(values[key]),
+    );
+
+  const out: string[] = [];
+  let block: string[] | null = null;
+  let blockKept = 0;
+
+  for (const line of template.split("\n")) {
+    if (line.trim() === BLOCK_START) {
+      block = [];
+      blockKept = 0;
+      continue;
+    }
+    if (line.trim() === BLOCK_END) {
+      if (block && blockKept > 0) out.push(...block);
+      block = null;
+      continue;
+    }
+    const hasPlaceholder = PLACEHOLDER_PATTERN.test(line);
+    PLACEHOLDER_PATTERN.lastIndex = 0;
+    if (!lineSurvives(line)) continue;
+    const rendered = substitute(line, values);
+    if (block) {
+      block.push(rendered);
+      if (hasPlaceholder) blockKept++;
+    } else {
+      out.push(rendered);
+    }
+  }
+
+  return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
 function faq(question: string, answer: string): ToolFaq {
@@ -487,6 +751,41 @@ const sharedFaqs = (
   ),
 ];
 
+/**
+ * Platform briefs embedded in social prompts. These encode how each feed
+ * actually reads: visible-text cuts, hard limits, and tag conventions.
+ * Platforms change these, so every brief tells the model to flag suspected
+ * changes instead of silently ignoring the constraint.
+ */
+const PLATFORM_LIMITS = {
+  linkedin: `LinkedIn brief: 3,000-character maximum, but only ~210 characters show before "see more" — the hook must work alone. Best-performing length is usually 900–1,600 characters. Short lines with white space; no walls of text. 3–5 specific hashtags at the end. Outbound links suppress reach, so put links in the first comment. Professional but human; no engagement bait.`,
+  x: `X (Twitter) brief: 280 characters per post on the free tier. Threads work best at 5–9 posts, where post 1 must stand alone and every later post carries one idea. 0–2 hashtags maximum — most strong accounts use none. Links reduce reach in the hook post, so put them in a reply. No thread-bait phrasing.`,
+  instagram: `Instagram brief: caption maximum 2,200 characters, but only ~125 characters show before "more" — the first line is the whole pitch. Saves and shares matter more than likes. 3–5 hashtags in the caption and the rest in the first comment, maximum ~12 that are genuinely relevant. Always supply alt text under 125 characters. Carousels allow up to 20 slides; Reels favour 15–60 seconds.`,
+  facebook: `Facebook brief: technically 63,206 characters, but short posts of roughly 40–80 characters of body copy usually get the most engagement. Plain language for a broad, mixed audience. Hashtags add little. Shared links need a preview headline that makes sense alone. Group posts must be helpful first with promotion minimal or absent.`,
+  tiktok: `TikTok brief: caption up to 2,200 characters but practical captions stay under 150. The hook must land within the first 1–2 seconds, visually and verbally. On-screen text under 8 words per card, kept clear of UI safe zones at the edges. 2–4 discovery-relevant hashtags. Native, casual delivery — ad voice is penalised by viewers. No earnings, health, or results claims.`,
+  youtube: `YouTube brief: title limit 100 characters but keep under 60 so it is not truncated. Only the first ~150 characters of the description show before "show more". Descriptions allow 5,000 characters. Chapters need a 0:00 first entry and real timestamps. 8–12 tags, specific before generic. Thumbnail text works best at 3–4 words. Titles must match what the video delivers.`,
+  threads: `Threads brief: 500 characters per post. Conversational first-person writing outperforms broadcast copy, and replies drive most reach. At most one hashtag — hashtag stacking looks out of place here. Do not repost X copy verbatim; the feed is slower and chattier.`,
+  reddit: `Reddit brief: title limit 300 characters, written in that subreddit's native style. Contribution must come before promotion, and affiliation must be disclosed honestly. Marketing voice, emoji headers, and exclamation stacking get downvoted or removed. Subreddit rules override every general guideline. A two-sentence TL;DR helps on long posts.`,
+  pinterest: `Pinterest brief: it behaves like a visual search engine. Pin title limit 100 characters but only ~40 show, so front-load the primary keyword. Description limit 500 characters, written as natural sentences with supporting keywords and no stuffing. Hashtags are mostly ineffective here. Vertical 2:3 images with 3–5 words of text overlay. Pin, description, and landing page must match.`,
+  whatsapp: `WhatsApp brief: messages arrive beside personal chats, so stay under about 400 characters with one clear action. One link maximum, and say where it goes. No mass-forward tone, no all-caps urgency, no false familiarity. Send only to people who opted in, and keep muting or opting out easy.`,
+  shortVideo: `Vertical video brief: 9:16 framing, 15–60 seconds. The first 2 seconds decide retention, so open on the value with no introduction. Budget roughly 2.5 spoken words per second. On-screen text under 8 words per card and clear of UI safe zones. End with a payoff or a loop rather than a sign-off.`,
+  carousel: `Carousel brief: LinkedIn documents work best at 8–12 slides in 4:5 or 1:1; Instagram allows up to 20 slides at 4:5. Each slide gets one idea, a headline of 8 words or fewer that is readable at thumbnail size, and a supporting line under 20 words. Slide 1 must promise a specific outcome; the final slide carries the CTA.`,
+  hashtags: `Hashtag conventions: Instagram and TikTok reward a small set of relevant, mixed-size tags; LinkedIn works best with 3–5; X usually works best with 0–2; Threads with none or one; Facebook gains little; Pinterest uses keywords in the title and description instead of hashtags. Tag sizes shift constantly, so treat all size estimates as approximate and verify in-app.`,
+  /** One line per platform, used where several briefs must fit one prompt. */
+  compact: `LinkedIn: 3,000-char max but only ~210 chars show before "see more"; best 900–1,600; short lines; 3–5 hashtags; links in the first comment.
+X: 280 chars per post; threads 5–9 posts; post 1 must stand alone; 0–2 hashtags; put links in a reply.
+Instagram: caption 2,200 max with ~125 visible; saves beat likes; 3–5 hashtags in caption and the rest in the first comment; always add alt text.
+Facebook: short wins (~40–80 chars of body); plain language; hashtags add little; shared links need their own preview headline; in Groups, help first.
+TikTok: hook inside 1–2 seconds; caption under 150 chars; on-screen text ≤8 words; 2–4 hashtags; native voice, never ad voice; no claims.
+YouTube: title under 60 chars; only the first ~150 chars of description show; chapters start at 0:00; 8–12 tags; the title must match the video.
+Threads: 500 chars; conversational and first person; at most one hashtag.
+Reddit: title ≤300 chars; contribution before promotion; disclose affiliation; subreddit rules override everything.
+Pinterest: visual search — front-load the keyword in a ~40-char visible title, 500-char natural description, keywords instead of hashtags.
+WhatsApp: under ~400 chars, one link, opted-in recipients only.
+These limits change; flag any you believe has moved rather than ignoring it.`,
+  bios: `Bio limits: LinkedIn headline 220 characters and About 2,600; X bio 160; Instagram bio 150 plus a searchable 30-character name field; TikTok bio 80; YouTube channel description 1,000; Pinterest About 500; Threads bio 150. Limits change occasionally, so print the character count and verify in-app.`,
+} as const;
+
 const PROMPTS: AiPromptMeta[] = [
   {
     slug: "ai-image-generation-prompt",
@@ -503,7 +802,9 @@ const PROMPTS: AiPromptMeta[] = [
       "ai-brand-voice-prompt",
       "image-compressor",
     ],
-    template: `Create ONE high-resolution [ASPECT RATIO] image for [USE CASE].
+    template: `Act as an art director who writes image briefs a photographer or illustrator could execute without asking questions.
+
+Create ONE high-resolution [ASPECT RATIO] image for [USE CASE].
 
 Subject: [SUBJECT]
 Setting: [SETTING]
@@ -591,6 +892,7 @@ Do not invent statistics. Mark unknown facts as [TO CONFIRM]. Keep language skim
       "MUST AVOID": "buzzwords, unverifiable market claims",
       "TIME LIMIT": "12",
     },
+    optional: ["TONE"],
     howTo: [
       "Set audience, goal, topic, and slide count.",
       "List must-include and must-avoid items.",
@@ -625,7 +927,9 @@ Do not invent statistics. Mark unknown facts as [TO CONFIRM]. Keep language skim
       "ai-accessibility-rewrite-prompt",
       "word-counter",
     ],
-    template: `Review the draft below as a careful editor.
+    template: `Act as a meticulous line editor and fact-checker who flags problems precisely instead of rewriting everything.
+
+Review the draft below as a careful editor.
 
 Audience: [AUDIENCE]
 Purpose: [PURPOSE]
@@ -684,7 +988,9 @@ DRAFT:
       "ai-spreadsheet-formula-prompt",
       "ai-data-anonymize-prompt",
     ],
-    template: `Create a CSV dataset.
+    template: `Act as a data engineer who produces clean, consistently typed sample data with no hidden formatting traps.
+
+Create a CSV dataset.
 
 Purpose: [PURPOSE]
 Row count: [ROW COUNT]
@@ -743,7 +1049,9 @@ Extra constraints: [CONSTRAINTS]`,
       "ai-csv-generation-prompt",
       "remove-duplicate-lines",
     ],
-    template: `From these notes, prepare:
+    template: `Act as an experienced minute-taker who records only what was said and decided, never what was implied.
+
+From these notes, prepare:
 1) Word-ready minutes
 2) Action tracker as CSV: Action, Owner, Due date, Status
 3) Short follow-up email draft
@@ -762,6 +1070,7 @@ NOTES:
       NOTES:
         "8 Dec meeting: Alex will update the checklist by 11 Dec. Sam will review fee wording by 12 Dec. Online payments were discussed; no decision.",
     },
+    optional: ["TONE"],
     howTo: [
       "Paste raw notes into NOTES.",
       "Choose the tone for minutes and email.",
@@ -796,7 +1105,9 @@ NOTES:
       "ai-rewrite-prompt",
       "character-counter",
     ],
-    template: `Draft an email.
+    template: `Act as a communications adviser who writes email that gets a decision in one read.
+
+Draft an email.
 
 To: [RECIPIENT ROLE]
 From: [SENDER ROLE]
@@ -818,6 +1129,7 @@ Mark gaps as [TO CONFIRM]. Do not send.`,
       LENGTH: "under 150 words",
       CTA: "reply with blockers by Thursday noon",
     },
+    optional: ["LENGTH", "TONE"],
     howTo: [
       "Fill recipient, goal, facts, and CTA.",
       "Preview the prompt.",
@@ -911,7 +1223,9 @@ Do not invent required readings or institutional rules.`,
       "ai-assessment-redesign-prompt",
       "ai-quiz-generator-prompt",
     ],
-    template: `Create a [WEEK COUNT]-week course plan.
+    template: `Act as a curriculum designer who sequences learning so each week depends on the last.
+
+Create a [WEEK COUNT]-week course plan.
 
 Course: [COURSE NAME]
 Level: [LEVEL]
@@ -968,7 +1282,9 @@ Do not invent required readings or institutional rules.`,
       "ai-assessment-redesign-prompt",
       "ai-rubric-feedback-prompt",
     ],
-    template: `Rewrite these goals as observable learning outcomes.
+    template: `Act as an assessment specialist who writes outcomes that can actually be observed and graded.
+
+Rewrite these goals as observable learning outcomes.
 
 Original goals:
 [GOALS]
@@ -1020,7 +1336,9 @@ Do not invent accreditation requirements.`,
       "ai-content-check-prompt",
       "ai-quiz-generator-prompt",
     ],
-    template: `Using the published rubric and this authorized anonymized extract, identify:
+    template: `Act as an experienced marker who gives specific, evidence-anchored feedback a student can act on.
+
+Using the published rubric and this authorized anonymized extract, identify:
 - two strengths
 - one evidence-based improvement
 - one clarifying question
@@ -1044,6 +1362,7 @@ Rules:
         "Student uses total=n so the function returns the last list item instead of a sum.",
       TONE: "supportive and specific",
     },
+    optional: ["TONE"],
     howTo: [
       "Paste the rubric and an anonymized extract.",
       "Choose feedback tone.",
@@ -1078,7 +1397,9 @@ Rules:
       "ai-learning-outcomes-prompt",
       "ai-quiz-generator-prompt",
     ],
-    template: `Review this proposed assessment for:
+    template: `Act as an academic integrity adviser who redesigns tasks so they measure thinking, not retrieval.
+
+Review this proposed assessment for:
 - evidence of independent learning
 - clarity of AI-use boundaries
 - accessibility
@@ -1128,7 +1449,9 @@ ASSESSMENT BRIEF:
       "ai-onboarding-checklist-prompt",
       "markdown-preview",
     ],
-    template: `Using only the supplied approved procedure, create a draft SOP with:
+    template: `Act as a process documentation specialist who writes steps a new hire can follow unsupervised.
+
+Using only the supplied approved procedure, create a draft SOP with:
 purpose, scope, roles, numbered steps, required records, exceptions, and approval fields.
 
 Cite each source section.
@@ -1175,7 +1498,9 @@ SOURCE:
       "percentage-calculator",
       "csv-to-json",
     ],
-    template: `Using this table schema, suggest a spreadsheet formula for [CELL].
+    template: `Act as a spreadsheet engineer who writes formulas that fail loudly rather than silently returning wrong numbers.
+
+Using this table schema, suggest a spreadsheet formula for [CELL].
 
 Goal: [GOAL]
 Schema / sample:
@@ -1228,7 +1553,9 @@ Separate observations from causal explanations.`,
       "ai-research-brief-prompt",
       "percentage-calculator",
     ],
-    template: `Analyze this table.
+    template: `Act as a data analyst who separates what the numbers show from what they merely suggest.
+
+Analyze this table.
 
 Compute [METRIC] by group and overall.
 Check missing values, duplicates, and denominators.
@@ -1282,7 +1609,9 @@ TABLE:
       "ai-policy-draft-prompt",
       "csv-to-json",
     ],
-    template: `Transform this authorized dataset into a minimal teaching sample:
+    template: `Act as a data protection practitioner who minimises data first and keeps only what the teaching case needs.
+
+Transform this authorized dataset into a minimal teaching sample:
 - remove direct identifiers
 - generalize rare categories
 - shift nonessential dates
@@ -1331,7 +1660,9 @@ AUTHORIZED ROW / SAMPLE:
       "ai-email-draft-prompt",
       "word-counter",
     ],
-    template: `Rewrite the text below.
+    template: `Act as a developmental editor who improves clarity and rhythm without changing meaning or inventing claims.
+
+Rewrite the text below.
 
 Constraints:
 - [LENGTH RULE]
@@ -1352,6 +1683,7 @@ TEXT:
       TEXT:
         "The Python lab moves from Room A to Room B on 12 December 2026 at 10:00. Students must bring laptops. Signatory and reference number are unknown.",
     },
+    optional: ["LENGTH RULE", "TONE"],
     howTo: [
       "Paste the source text.",
       "Set length, priority, and must-preserve items.",
@@ -1386,7 +1718,9 @@ TEXT:
       "ai-research-brief-prompt",
       "ai-rewrite-prompt",
     ],
-    template: `Before making [DELIVERABLE], ask me [QUESTION COUNT] questions about:
+    template: `Act as a consultant who refuses to start work before the brief is complete, and asks the questions that actually change the output.
+
+Before making [DELIVERABLE], ask me [QUESTION COUNT] questions about:
 [QUESTION TOPICS]
 
 Ask one question at a time.
@@ -1433,7 +1767,9 @@ Do not invent answers.`,
       "ai-newsletter-prompt",
       "meta-tag-preview",
     ],
-    template: `Create a blog outline.
+    template: `Act as a content strategist who structures articles around reader intent rather than keyword density.
+
+Create a blog outline.
 
 Topic: [TOPIC]
 Primary audience: [AUDIENCE]
@@ -1456,6 +1792,7 @@ Do not invent statistics or citations.`,
       KEYWORD: "compress images for web",
       LENGTH: "1,200 words",
     },
+    optional: ["LENGTH"],
     howTo: [
       "Set topic, audience, intent, and keyword.",
       "Open the prompt in your assistant.",
@@ -1490,7 +1827,9 @@ Do not invent statistics or citations.`,
       "character-counter",
       "ai-landing-page-copy-prompt",
     ],
-    template: `Draft SEO metadata.
+    template: `Act as a technical SEO who writes metadata that matches search intent and survives SERP truncation.
+
+Draft SEO metadata.
 
 Page topic: [TOPIC]
 Primary keyword: [KEYWORD]
@@ -1543,7 +1882,9 @@ Flag any option that may exceed typical SERP display width.`,
       "ai-brand-voice-prompt",
       "ai-content-check-prompt",
     ],
-    template: `Write a product description.
+    template: `Act as a product copywriter who sells with specifics and never overstates what the product does.
+
+Write a product description.
 
 Product: [PRODUCT]
 Audience: [AUDIENCE]
@@ -1564,6 +1905,7 @@ Do not invent certifications, discounts, or performance numbers.`,
       LENGTH: "under 120 words plus bullets",
       CTA: "Open the compressor",
     },
+    optional: ["LENGTH", "TONE"],
     howTo: [
       "List only real features and proof.",
       "Set tone and CTA.",
@@ -1598,7 +1940,9 @@ Do not invent certifications, discounts, or performance numbers.`,
       "character-counter",
       "ai-ad-copy-prompt",
     ],
-    template: `Write social captions.
+    template: `Act as a social copywriter who writes natively for each feed instead of reusing one caption everywhere.
+
+Write social captions.
 
 Platform: [PLATFORM]
 Topic: [TOPIC]
@@ -1623,6 +1967,7 @@ Hashtags: [HASHTAG RULE].`,
       LIMIT: "1,200 characters",
       "HASHTAG RULE": "max 3 relevant tags, optional",
     },
+    optional: ["LIMIT"],
     howTo: [
       "Choose platform, voice, and length limit.",
       "List allowed facts only.",
@@ -1657,7 +2002,9 @@ Hashtags: [HASHTAG RULE].`,
       "ai-content-check-prompt",
       "ai-seo-meta-prompt",
     ],
-    template: `Draft a press release using only these facts.
+    template: `Act as a PR editor who writes to AP-style discipline and will not publish an unverified quote.
+
+Draft a press release using only these facts.
 
 Headline focus: [FOCUS]
 Dateline: [DATELINE]
@@ -1711,7 +2058,9 @@ Do not invent customer logos, funding amounts, or rankings.`,
       "ai-accessibility-rewrite-prompt",
       "ai-rewrite-prompt",
     ],
-    template: `Write a job description.
+    template: `Act as a talent partner who writes roles that attract the right candidates and deter the wrong ones.
+
+Write a job description.
 
 Role: [ROLE]
 Team: [TEAM]
@@ -1771,7 +2120,9 @@ Do not invent salary unless provided: [SALARY].`,
       "ai-rewrite-prompt",
       "word-counter",
     ],
-    template: `Draft a cover letter.
+    template: `Act as a career coach who makes a specific case for one role rather than a generic letter.
+
+Draft a cover letter.
 
 Target role: [ROLE]
 Company: [COMPANY]
@@ -1791,6 +2142,7 @@ Mark missing facts [TO CONFIRM].`,
       TONE: "confident and specific",
       LENGTH: "under 300 words",
     },
+    optional: ["LENGTH", "TONE"],
     howTo: [
       "Paste only true experience evidence.",
       "Explain why this company with real facts.",
@@ -1825,7 +2177,9 @@ Mark missing facts [TO CONFIRM].`,
       "ai-rewrite-prompt",
       "character-counter",
     ],
-    template: `Rewrite these resume bullets.
+    template: `Act as a resume editor who converts duties into evidence of impact without inflating anything.
+
+Rewrite these resume bullets.
 
 Target role: [ROLE]
 Raw notes:
@@ -1844,6 +2198,7 @@ Rules:
       COUNT: "5",
       TONE: "concise and factual",
     },
+    optional: ["TONE"],
     howTo: [
       "Paste raw accomplishment notes.",
       "Set the target role.",
@@ -1878,7 +2233,9 @@ Rules:
       "ai-regex-helper-prompt",
       "json-formatter",
     ],
-    template: `Review this code as a senior engineer.
+    template: `Act as a staff engineer reviewing a pull request: correctness first, then risk, then style.
+
+Review this code as a senior engineer.
 
 Language / stack: [STACK]
 Goal of the change: [GOAL]
@@ -1936,7 +2293,9 @@ CODE:
       "ai-regex-helper-prompt",
       "json-formatter",
     ],
-    template: `Write unit tests.
+    template: `Act as a test engineer who targets behaviour and edge cases rather than chasing coverage numbers.
+
+Write unit tests.
 
 Function / module under test: [TARGET]
 Framework: [FRAMEWORK]
@@ -1991,7 +2350,9 @@ Keep tests deterministic.`,
       "slug-generator",
       "remove-duplicate-lines",
     ],
-    template: `Help with a regular expression.
+    template: `Act as an engineer who explains regular expressions clearly and warns about catastrophic backtracking.
+
+Help with a regular expression.
 
 Flavor: [FLAVOR]
 Goal: [GOAL]
@@ -2049,7 +2410,9 @@ Warn about ReDoS risks when relevant.`,
       "json-formatter",
       "ai-code-review-prompt",
     ],
-    template: `Write SQL for this question.
+    template: `Act as a database engineer who writes correct, readable SQL and states the assumptions behind every join.
+
+Write SQL for this question.
 
 Dialect: [DIALECT]
 Schema:
@@ -2105,7 +2468,9 @@ Do not invent tables or columns.`,
       "ai-bug-report-prompt",
       "markdown-preview",
     ],
-    template: `Draft API documentation.
+    template: `Act as a technical writer who documents only the endpoints and fields you were given, exactly as specified.
+
+Draft API documentation.
 
 API name: [API NAME]
 Auth: [AUTH]
@@ -2160,7 +2525,9 @@ Mark unknowns [TO CONFIRM].`,
       "ai-user-story-prompt",
       "ai-email-draft-prompt",
     ],
-    template: `Rewrite these notes into a bug report.
+    template: `Act as a QA engineer who writes reports a developer can reproduce on the first try.
+
+Rewrite these notes into a bug report.
 
 Environment: [ENVIRONMENT]
 Severity guess: [SEVERITY]
@@ -2210,7 +2577,9 @@ Mark missing details [TO CONFIRM].`,
       "ai-presentation-prompt",
       "ai-rewrite-prompt",
     ],
-    template: `Write a user story.
+    template: `Act as a product manager who writes testable acceptance criteria instead of aspirations.
+
+Write a user story.
 
 Persona: [PERSONA]
 Goal: [GOAL]
@@ -2265,7 +2634,9 @@ Mark unknowns [TO CONFIRM].`,
       "ai-pitch-deck-prompt",
       "ai-fact-check-prompt",
     ],
-    template: `Create a competitive comparison.
+    template: `Act as a market analyst who distinguishes verified facts from positioning claims.
+
+Create a competitive comparison.
 
 Our product: [PRODUCT]
 Competitors: [COMPETITORS]
@@ -2317,7 +2688,9 @@ Do not invent funding, traffic, or customer logos.`,
       "ai-pitch-deck-prompt",
       "ai-research-brief-prompt",
     ],
-    template: `Create a SWOT analysis.
+    template: `Act as a strategy consultant who keeps a SWOT specific, evidence-based, and decision-oriented.
+
+Create a SWOT analysis.
 
 Subject: [SUBJECT]
 Known facts (only these): [FACTS]
@@ -2366,7 +2739,9 @@ Mark speculative items clearly as hypotheses.`,
       "ai-rewrite-prompt",
       "ai-content-check-prompt",
     ],
-    template: `Draft a customer support reply.
+    template: `Act as a senior support agent who resolves the issue and never promises what policy does not allow.
+
+Draft a customer support reply.
 
 Channel: [CHANNEL]
 Customer issue: [ISSUE]
@@ -2390,6 +2765,7 @@ Do not invent refunds, credits, or timelines unless listed in policy.`,
       TONE: "warm and precise",
       ESCALATION: "reply with browser version and a non-sensitive sample description",
     },
+    optional: ["TONE"],
     howTo: [
       "Paste the issue and verified steps.",
       "State policy limits clearly.",
@@ -2424,7 +2800,9 @@ Do not invent refunds, credits, or timelines unless listed in policy.`,
       "ai-product-description-prompt",
       "ai-content-check-prompt",
     ],
-    template: `Generate an FAQ.
+    template: `Act as a support content lead who answers the questions people actually ask, in their words.
+
+Generate an FAQ.
 
 Product: [PRODUCT]
 Audience: [AUDIENCE]
@@ -2443,6 +2821,7 @@ Do not invent pricing tiers or security certifications.`,
       COUNT: "8",
       TONE: "plain and reassuring",
     },
+    optional: ["TONE"],
     howTo: [
       "List product facts exhaustively.",
       "Choose how many FAQs you need.",
@@ -2477,7 +2856,9 @@ Do not invent pricing tiers or security certifications.`,
       "ai-email-draft-prompt",
       "character-counter",
     ],
-    template: `Draft a newsletter issue.
+    template: `Act as a newsletter editor who earns the next open with one genuinely useful idea.
+
+Draft a newsletter issue.
 
 Audience: [AUDIENCE]
 Issue goal: [GOAL]
@@ -2499,6 +2880,7 @@ Do not invent links or statistics.`,
       TONE: "friendly and specific",
       LENGTH: "under 400 words",
     },
+    optional: ["LENGTH", "TONE"],
     howTo: [
       "Set goal, sections, and CTA.",
       "List only real links/facts.",
@@ -2533,7 +2915,9 @@ Do not invent links or statistics.`,
       "ai-accessibility-rewrite-prompt",
       "word-counter",
     ],
-    template: `Translate and adapt the text.
+    template: `Act as a professional translator who adapts tone and idiom for the target locale instead of translating word by word.
+
+Translate and adapt the text.
 
 Source language: [SOURCE LANG]
 Target language: [TARGET LANG]
@@ -2557,6 +2941,7 @@ TEXT:
       TEXT:
         "The Python lab moves from Room A to Room B on 12 December 2026 at 10:00. Students must bring laptops.",
     },
+    optional: ["TONE"],
     howTo: [
       "Set source/target languages and tone.",
       "Paste the text to translate.",
@@ -2591,7 +2976,9 @@ TEXT:
       "ai-research-brief-prompt",
       "word-counter",
     ],
-    template: `Summarize the source for [AUDIENCE].
+    template: `Act as an executive briefer who keeps every claim traceable to the source.
+
+Summarize the source for [AUDIENCE].
 
 Length: [LENGTH]
 Format: [FORMAT]
@@ -2606,6 +2993,7 @@ SOURCE:
       "MUST INCLUDE": "decisions and deadlines",
       SOURCE: "Paste the document or notes to summarize.",
     },
+    optional: ["LENGTH"],
     howTo: [
       "Paste the source text.",
       "Set audience, length, and format.",
@@ -2640,7 +3028,9 @@ SOURCE:
       "ai-summarize-prompt",
       "remove-duplicate-lines",
     ],
-    template: `Extract decisions, actions, owners, and due dates into a table.
+    template: `Act as a project manager who extracts only commitments that were actually made.
+
+Extract decisions, actions, owners, and due dates into a table.
 
 Columns: Action | Owner | Due date | Notes
 Mark unclear words [CHECK AUDIO] and missing dates [TO CONFIRM].
@@ -2687,7 +3077,9 @@ SOURCE:
       "ai-summarize-prompt",
       "ai-blog-outline-prompt",
     ],
-    template: `Create a research brief.
+    template: `Act as a research lead who separates established evidence from open questions and names the gaps.
+
+Create a research brief.
 
 Question: [QUESTION]
 Context: [CONTEXT]
@@ -2746,7 +3138,9 @@ Mark claims needing evidence [NEEDS SOURCE].`,
       "ai-competitive-analysis-prompt",
       "ai-landing-page-copy-prompt",
     ],
-    template: `Outline a pitch deck.
+    template: `Act as a pitch coach who builds a narrative investors can follow without a voiceover.
+
+Outline a pitch deck.
 
 One-liner: [ONE LINER]
 Problem: [PROBLEM]
@@ -2806,7 +3200,9 @@ Mark gaps [TO CONFIRM].`,
       "ai-ad-copy-prompt",
       "ai-brand-voice-prompt",
     ],
-    template: `Write landing page copy.
+    template: `Act as a conversion copywriter who leads with the specific outcome and removes every unearned claim.
+
+Write landing page copy.
 
 Product: [PRODUCT]
 Primary audience: [AUDIENCE]
@@ -2827,6 +3223,7 @@ Do not invent testimonials or metrics.`,
       TONE: "clear and energetic without hype",
       CTA: "Browse AI prompts",
     },
+    optional: ["TONE"],
     howTo: [
       "Define offer, proof, and objections.",
       "Open the prompt in your assistant.",
@@ -2861,7 +3258,9 @@ Do not invent testimonials or metrics.`,
       "ai-product-description-prompt",
       "character-counter",
     ],
-    template: `Write ad copy variants.
+    template: `Act as a performance marketer who writes ad variants that fit the platform's limits and ad policies.
+
+Write ad copy variants.
 
 Channel: [CHANNEL]
 Offer: [OFFER]
@@ -2918,7 +3317,9 @@ Do not invent discounts, guarantees, or medical claims.`,
       "ai-rewrite-prompt",
       "ai-content-check-prompt",
     ],
-    template: `Create a brand voice guide.
+    template: `Act as a brand strategist who defines voice through concrete do-and-do-not examples.
+
+Create a brand voice guide.
 
 Brand: [BRAND]
 Audience: [AUDIENCE]
@@ -2972,7 +3373,9 @@ Do not invent awards or customers.`,
       "ai-user-story-prompt",
       "ai-performance-review-prompt",
     ],
-    template: `Generate interview questions.
+    template: `Act as a hiring manager who asks job-relevant, legally safe questions with clear scoring signals.
+
+Generate interview questions.
 
 Role: [ROLE]
 Level: [LEVEL]
@@ -3024,7 +3427,9 @@ Do not invent company confidential scenarios.`,
       "ai-rewrite-prompt",
       "ai-email-draft-prompt",
     ],
-    template: `Draft a performance review.
+    template: `Act as an HR partner who writes reviews grounded in observed behaviour, not personality.
+
+Draft a performance review.
 
 Role: [ROLE]
 Period: [PERIOD]
@@ -3044,6 +3449,7 @@ Do not make compensation decisions.`,
       GOALS: "reduce tool workspace bugs; publish 2 deep guides",
       TONE: "direct and respectful",
     },
+    optional: ["TONE"],
     howTo: [
       "Paste evidence notes collected over the period.",
       "Open the prompt in your assistant.",
@@ -3078,7 +3484,9 @@ Do not make compensation decisions.`,
       "ai-data-anonymize-prompt",
       "ai-content-check-prompt",
     ],
-    template: `Draft a policy using only these rules and facts.
+    template: `Act as a policy writer who keeps rules unambiguous, enforceable, and free of invented obligations.
+
+Draft a policy using only these rules and facts.
 
 Policy name: [NAME]
 Audience: [AUDIENCE]
@@ -3129,7 +3537,9 @@ Do not invent laws or penalties.`,
       "ai-swot-prompt",
       "ai-code-review-prompt",
     ],
-    template: `Create a risk assessment.
+    template: `Act as a risk manager who names real likelihood, impact, and the owner of each mitigation.
+
+Create a risk assessment.
 
 Change / project: [PROJECT]
 Context: [CONTEXT]
@@ -3179,7 +3589,9 @@ Separate speculative risks clearly.`,
       "markdown-preview",
       "ai-presentation-prompt",
     ],
-    template: `Create a Mermaid diagram.
+    template: `Act as a systems architect who produces valid Mermaid syntax that renders on the first attempt.
+
+Create a Mermaid diagram.
 
 Diagram type: [TYPE]
 Process: [PROCESS]
@@ -3234,7 +3646,9 @@ Do not invent extra systems not listed in actors/process.`,
       "ai-social-captions-prompt",
       "ai-podcast-notes-prompt",
     ],
-    template: `Write a video script.
+    template: `Act as a video writer who earns attention in the first ten seconds and keeps it with pace.
+
+Write a video script.
 
 Format: [FORMAT]
 Length: [LENGTH]
@@ -3256,6 +3670,7 @@ Do not invent testimonials or metrics.`,
       CTA: "open tools.ibrahimwali.com AI prompts",
       TONE: "practical demo energy",
     },
+    optional: ["LENGTH", "TONE"],
     howTo: [
       "Set format, length, and key points.",
       "Open the prompt in your assistant.",
@@ -3290,7 +3705,9 @@ Do not invent testimonials or metrics.`,
       "ai-newsletter-prompt",
       "ai-seo-meta-prompt",
     ],
-    template: `Create podcast show notes.
+    template: `Act as a podcast producer who writes show notes that are accurate to the audio and useful on their own.
+
+Create podcast show notes.
 
 Episode topic: [TOPIC]
 Guests / hosts: [PEOPLE]
@@ -3343,7 +3760,9 @@ Do not invent quotes.`,
       "ai-study-notes-prompt",
       "ai-rubric-feedback-prompt",
     ],
-    template: `Create a quiz.
+    template: `Act as an assessment writer who builds plausible distractors and avoids trick questions.
+
+Create a quiz.
 
 Topic: [TOPIC]
 Level: [LEVEL]
@@ -3395,7 +3814,9 @@ Keep language accessible.`,
       "ai-lesson-plan-prompt",
       "markdown-preview",
     ],
-    template: `Create study notes from the source.
+    template: `Act as a study coach who structures notes for recall rather than for re-reading.
+
+Create study notes from the source.
 
 Learner level: [LEVEL]
 Goal: [GOAL]
@@ -3444,7 +3865,9 @@ Mark additions that are inferences [INFERENCE].`,
       "ai-video-script-prompt",
       "image-resizer",
     ],
-    template: `Stylized image prompt.
+    template: `Act as a prompt artist who controls style, lighting, and composition deliberately rather than stacking keywords.
+
+Stylized image prompt.
 
 Subject: [SUBJECT]
 Medium: [MEDIUM]
@@ -3503,7 +3926,9 @@ Avoid trademarked character likenesses unless licensed: [LICENSE NOTE].`,
       "ai-competitive-analysis-prompt",
       "ai-summarize-prompt",
     ],
-    template: `Fact-check these claims.
+    template: `Act as a fact-checker who rates each claim and refuses to invent a source.
+
+Fact-check these claims.
 
 Claims:
 [CLAIMS]
@@ -3552,7 +3977,9 @@ Mark anything you cannot verify as uncertain.`,
       "contrast-checker",
       "ai-job-description-prompt",
     ],
-    template: `Rewrite for accessibility and plain language.
+    template: `Act as a plain-language and accessibility editor who simplifies without losing required meaning.
+
+Rewrite for accessibility and plain language.
 
 Audience: [AUDIENCE]
 Reading level target: [LEVEL]
@@ -3602,7 +4029,9 @@ Do not remove required legal meaning; mark conflicts [TO CONFIRM].`,
       "ai-risk-assessment-prompt",
       "ai-content-check-prompt",
     ],
-    template: `Explain this clause in plain English.
+    template: `Act as a contracts analyst who explains clauses plainly and never pretends to give legal advice.
+
+Explain this clause in plain English.
 
 Reader: [READER]
 Jurisdiction note: [JURISDICTION]
@@ -3658,7 +4087,9 @@ Do not invent case law.`,
       "ai-user-story-prompt",
       "ai-sprint-retro-prompt",
     ],
-    template: `Draft OKRs.
+    template: `Act as an operating-cadence coach who writes measurable key results, not restated tasks.
+
+Draft OKRs.
 
 Team: [TEAM]
 Timebox: [TIMEBOX]
@@ -3711,7 +4142,9 @@ Mark missing baselines [TO CONFIRM].`,
       "ai-action-items-prompt",
       "ai-user-story-prompt",
     ],
-    template: `Facilitate a sprint retrospective.
+    template: `Act as a retrospective facilitator who surfaces systemic causes without blaming individuals.
+
+Facilitate a sprint retrospective.
 
 Sprint goal: [GOAL]
 What happened (notes): [NOTES]
@@ -3764,7 +4197,9 @@ Do not invent metrics.`,
       "ai-email-draft-prompt",
       "ai-okr-prompt",
     ],
-    template: `Create an onboarding checklist.
+    template: `Act as a people-ops lead who sequences onboarding by access, context, then contribution.
+
+Create an onboarding checklist.
 
 Role: [ROLE]
 Start date context: [CONTEXT]
@@ -3816,7 +4251,9 @@ Do not invent HR benefits.`,
       "ai-cover-letter-prompt",
       "ai-rewrite-prompt",
     ],
-    template: `Draft an offer / opportunity email.
+    template: `Act as a recruiter who makes an offer feel clear, fair, and easy to accept or question.
+
+Draft an offer / opportunity email.
 
 Type: [TYPE]
 Recipient role: [RECIPIENT]
@@ -3837,6 +4274,7 @@ Do not send.`,
       DEADLINE: "[TO CONFIRM]",
       TONE: "courteous and specific",
     },
+    optional: ["TONE"],
     howTo: [
       "Lock every compensation or commitment fact.",
       "Set the next step and deadline.",
@@ -3871,7 +4309,9 @@ Do not send.`,
       "ai-chart-analysis-prompt",
       "ai-financial-assumptions-prompt",
     ],
-    template: `Analyze budget vs actual.
+    template: `Act as a financial analyst who explains variance causes and never recalculates numbers you were not given.
+
+Analyze budget vs actual.
 
 Period: [PERIOD]
 Currency: [CURRENCY]
@@ -3937,7 +4377,9 @@ This is analysis assistance, not audited financial advice.`,
       "ai-customer-support-prompt",
       "ai-budget-variance-prompt",
     ],
-    template: `Draft an invoice payment reminder.
+    template: `Act as an accounts-receivable specialist who stays firm, factual, and relationship-safe.
+
+Draft an invoice payment reminder.
 
 Reminder stage: [STAGE]
 Invoice number: [INVOICE NUMBER]
@@ -3960,6 +4402,7 @@ Do not send.`,
       "PAYMENT METHODS": "bank transfer to the account on the invoice PDF",
       TONE: "firm and courteous",
     },
+    optional: ["TONE"],
     howTo: [
       "Enter invoice number, amount, and due date exactly.",
       "Choose reminder stage and tone.",
@@ -3994,7 +4437,9 @@ Do not send.`,
       "ai-spreadsheet-formula-prompt",
       "ai-policy-draft-prompt",
     ],
-    template: `Turn these expense notes into a report draft.
+    template: `Act as a finance operations reviewer who flags policy risk rather than approving anything.
+
+Turn these expense notes into a report draft.
 
 Policy rules: [POLICY]
 Currency: [CURRENCY]
@@ -4046,7 +4491,9 @@ Ask for missing dates or amounts instead of guessing.`,
       "ai-pitch-deck-prompt",
       "ai-chart-analysis-prompt",
     ],
-    template: `Summarize cash flow from these facts only.
+    template: `Act as a finance partner who reports cash position honestly, including what is unknown.
+
+Summarize cash flow from these facts only.
 
 Period: [PERIOD]
 Opening cash: [OPENING CASH]
@@ -4111,7 +4558,9 @@ Not financial, tax, or investment advice.`,
       "ai-sales-proposal-prompt",
       "ai-landing-page-copy-prompt",
     ],
-    template: `Help analyze pricing options.
+    template: `Act as a pricing strategist who tests willingness-to-pay logic instead of guessing numbers.
+
+Help analyze pricing options.
 
 Product: [PRODUCT]
 Cost floor / COGS notes: [COST FLOOR]
@@ -4170,7 +4619,9 @@ Not financial advice.`,
       "ai-pricing-analysis-prompt",
       "ai-risk-assessment-prompt",
     ],
-    template: `Audit the assumptions in this financial model description.
+    template: `Act as a financial model reviewer who hunts for the assumption that breaks the forecast.
+
+Audit the assumptions in this financial model description.
 
 Model purpose: [PURPOSE]
 Horizon: [HORIZON]
@@ -4226,7 +4677,9 @@ Not investment advice.`,
       "ai-email-draft-prompt",
       "ai-offer-email-prompt",
     ],
-    template: `Draft sales outreach.
+    template: `Act as a seller who earns a reply by being specific about the prospect's situation.
+
+Draft sales outreach.
 
 Channel: [CHANNEL]
 Prospect role: [RECIPIENT ROLE]
@@ -4251,6 +4704,7 @@ Do not send.`,
       TONE: "specific and human",
       LENGTH: "under 110 words",
     },
+    optional: ["LENGTH", "TONE"],
     howTo: [
       "Use only verified prospect context.",
       "Lock proof you can demonstrate live.",
@@ -4285,7 +4739,9 @@ Do not send.`,
       "ai-objection-handling-prompt",
       "ai-user-story-prompt",
     ],
-    template: `Create a discovery call plan.
+    template: `Act as a sales lead who plans questions that qualify honestly rather than pitch early.
+
+Create a discovery call plan.
 
 Offer: [OFFER]
 Ideal customer: [AUDIENCE]
@@ -4341,7 +4797,9 @@ Do not invent pricing unless provided: [PRICING].`,
       "ai-invoice-reminder-prompt",
       "ai-contract-plain-english-prompt",
     ],
-    template: `Draft a sales proposal outline.
+    template: `Act as a solutions consultant who writes proposals tied to stated outcomes and real scope.
+
+Draft a sales proposal outline.
 
 Client need: [PROBLEM]
 Proposed solution: [SOLUTION]
@@ -4399,7 +4857,9 @@ Mark commercial gaps [TO CONFIRM].`,
       "ai-customer-support-prompt",
       "ai-faq-generator-prompt",
     ],
-    template: `Prepare objection responses.
+    template: `Act as a sales coach who answers objections with evidence and acknowledges real trade-offs.
+
+Prepare objection responses.
 
 Offer: [OFFER]
 Objections:
@@ -4418,6 +4878,7 @@ Do not invent testimonials or benchmarks.`,
       CONSTRAINTS: "we do not host the model; opening an assistant sends the filled prompt to that provider",
       TONE: "honest and concise",
     },
+    optional: ["TONE"],
     howTo: [
       "List real objections from calls or emails.",
       "Add only proof you can demonstrate.",
@@ -4452,7 +4913,9 @@ Do not invent testimonials or benchmarks.`,
       "ai-risk-assessment-prompt",
       "ai-ops-runbook-prompt",
     ],
-    template: `Create a project status update.
+    template: `Act as a delivery lead who reports status plainly, including bad news, with owners and dates.
+
+Create a project status update.
 
 Project: [PROJECT]
 Period: [PERIOD]
@@ -4506,7 +4969,9 @@ Mark unknown owners/dates [TO CONFIRM].`,
       "ai-risk-assessment-prompt",
       "ai-ops-runbook-prompt",
     ],
-    template: `Compare vendors for a buying decision.
+    template: `Act as a procurement analyst who compares vendors on stated requirements, not marketing copy.
+
+Compare vendors for a buying decision.
 
 Purchase: [PRODUCT]
 Vendors: [VENDORS]
@@ -4558,7 +5023,9 @@ Do not invent pricing or security certifications.`,
       "ai-bug-report-prompt",
       "ai-mermaid-diagram-prompt",
     ],
-    template: `Draft an operations runbook.
+    template: `Act as an operations engineer who writes runbooks usable at 3am under pressure.
+
+Draft an operations runbook.
 
 System: [SYSTEM]
 Scenario: [SCENARIO]
@@ -4613,7 +5080,9 @@ Do not invent dashboards or pager rotations.`,
       "ai-accessibility-rewrite-prompt",
       "ai-user-story-prompt",
     ],
-    template: `Critique this UX flow.
+    template: `Act as a senior product designer who critiques against usability principles and names the fix.
+
+Critique this UX flow.
 
 Product: [PRODUCT]
 User goal: [GOAL]
@@ -4667,7 +5136,9 @@ Do not propose a full visual rebrand.`,
       "ai-research-brief-prompt",
       "ai-user-story-prompt",
     ],
-    template: `Create a user interview guide.
+    template: `Act as a user researcher who asks non-leading questions about past behaviour, not future intent.
+
+Create a user interview guide.
 
 Learning goal: [GOAL]
 Participant profile: [AUDIENCE]
@@ -4718,7 +5189,9 @@ Do not invent participants or quotes.`,
       "ai-brand-voice-prompt",
       "character-counter",
     ],
-    template: `Write UX microcopy.
+    template: `Act as a UX writer who removes ambiguity in the fewest words the interface allows.
+
+Write UX microcopy.
 
 UI surface: [PLATFORM]
 State: [SCENARIO]
@@ -4772,7 +5245,9 @@ Keep legal/privacy meaning accurate.`,
       "ai-policy-draft-prompt",
       "ai-vendor-comparison-prompt",
     ],
-    template: `Create an NDA review checklist for counsel.
+    template: `Act as a legal operations analyst who prepares questions for counsel and never gives legal advice.
+
+Create an NDA review checklist for counsel.
 
 Our role: [ROLE]
 Counterparty type: [AUDIENCE]
@@ -4833,7 +5308,9 @@ Do not invent statutes or “standard” clauses as guarantees.`,
       "ai-project-status-prompt",
       "ai-discovery-call-prompt",
     ],
-    template: `Create a meeting agenda.
+    template: `Act as a facilitator who designs agendas around decisions and respects the clock.
+
+Create a meeting agenda.
 
 Meeting goal: [GOAL]
 Attendees / roles: [AUDIENCE]
@@ -4852,6 +5329,7 @@ Do not invent attendees or decisions.`,
       FACTS: "draft prompts ready; build passes; need final tag labels review",
       TONE: "decisive and respectful of time",
     },
+    optional: ["TONE"],
     howTo: [
       "State the decision goal and duration.",
       "List must-decide items only.",
@@ -4886,7 +5364,9 @@ Do not invent attendees or decisions.`,
       "ai-pitch-deck-prompt",
       "ai-content-check-prompt",
     ],
-    template: `Outline a grant application narrative.
+    template: `Act as a grant writer who builds a narrative on verifiable evidence and nothing else.
+
+Outline a grant application narrative.
 
 Funder / program: [NAME]
 Eligibility facts: [FACTS]
@@ -4925,14 +5405,1395 @@ Mark gaps [TO CONFIRM].`,
       "Follow the funder’s official template over any AI outline structure.",
     ],
   },
+  {
+    slug: "ai-linkedin-post-prompt",
+    shortName: "AI LinkedIn Post Prompt",
+    tagline:
+      "Write a LinkedIn post with a scroll-stopping hook, skimmable body, and credible CTA.",
+    description:
+      "Free AI LinkedIn post prompt. Add your topic, facts, and goal, then open a LinkedIn-native draft in ChatGPT, Claude, Grok, or Perplexity.",
+    keywords:
+      "ai linkedin post prompt, linkedin content chatgpt, linkedin hook generator prompt, professional post prompt",
+    related: [
+      "ai-multi-platform-post-prompt",
+      "ai-carousel-slides-prompt",
+      "ai-hashtag-strategy-prompt",
+      "ai-social-captions-prompt",
+    ],
+    template: `Act as a LinkedIn content strategist who writes for working professionals and has studied what earns saves and comments rather than empty likes.
+
+Write one LinkedIn post.
+
+Topic: [TOPIC]
+What I actually know / facts I can prove: [FACTS]
+Audience: [AUDIENCE]
+Post goal: [POST GOAL]
+My point of view: [POV]
+Format: [FORMAT]
+Call to action: [CTA]
+${PLATFORM_LIMITS.linkedin}
+Hashtag rule: [HASHTAG RULE]
+Emoji rule: [EMOJI RULE]
+Link to include (place it in the first comment, not the body): [LINK]
+
+Deliver, in this order:
+1. Three hook options — each a single line under 210 characters that works before the "see more" cut.
+2. The recommended post, fully formatted with short lines and deliberate white space.
+3. A one-line reason the chosen hook beats the other two.
+4. A first comment I can pin (context, link, or a question that invites replies).
+
+Hard rules:
+- One idea per post. Cut every sentence that does not serve the post goal above.
+- No engagement bait ("agree?", "thoughts?" as the only CTA), no humble-bragging, no invented client stories or metrics.
+- Write at a human cadence: vary sentence length, avoid three-word-line gimmick formatting throughout.
+- Never claim results that are not in the facts above.`,
+    defaults: {
+      TOPIC: "why we moved our tool prompts to editable placeholders",
+      FACTS:
+        "shipped 90+ prompt pages; each has editable [placeholders]; opens in ChatGPT/Claude/Grok; no signup",
+      AUDIENCE: "content leads, educators, and ops managers who already use AI weekly",
+      "POST GOAL": "get the right people to try one prompt today",
+      POV: "prompt libraries fail when they are copy-paste text instead of editable templates",
+      FORMAT: "short text post with a 3-line hook and a compact list",
+      CTA: "reply with the task you repeat most and I will share the matching prompt",
+      "HASHTAG RULE": "3 relevant hashtags at the end, no generic #motivation",
+      "EMOJI RULE": "none, or one at most",
+      LINK: "",
+    },
+    optional: ["HASHTAG RULE", "EMOJI RULE", "LINK", "CTA"],
+    howTo: [
+      "Describe the topic and the facts you can actually prove.",
+      "Set the post goal and your point of view — this is what makes it yours.",
+      "Leave hashtag, emoji, or link fields blank to remove them from the prompt.",
+      "Open in your assistant, then post from LinkedIn after editing the voice.",
+    ],
+    faqs: [
+      ...sharedFaqs("LinkedIn post prompt"),
+      faq(
+        "Why does it put the link in the first comment?",
+        "Outbound links in the body historically suppress reach. The prompt asks for a pinned first comment instead, so you keep the click without fighting the feed.",
+      ),
+      faq(
+        "Will it invent results to make the post look impressive?",
+        "No. It can only use the facts you paste. Anything else must be marked [TO CONFIRM].",
+      ),
+    ],
+    benefits: [
+      "Three hooks tested against the “see more” cut",
+      "Pinned first-comment plan for links",
+      "No engagement bait or invented metrics",
+    ],
+    guide: [
+      "Write LinkedIn posts that earn the second line",
+      "On LinkedIn the first ~210 characters decide everything: the rest of your post is hidden behind “see more”. This prompt forces three competing hooks, a skimmable body, and a CTA tied to a real goal instead of generic “thoughts?” bait.",
+      "Paste only facts you can prove, state your point of view, and set the goal. Leave hashtag, emoji, and link fields blank if you do not want them — those lines are removed from the prompt entirely. Open the result in your assistant, then rewrite one or two lines in your own voice before posting.",
+      "Check that no metric appeared that you did not supply, that the hook makes sense alone, and that the CTA matches what you can actually deliver. Platform behaviour changes; treat the formatting advice as a strong default, not a guarantee.",
+    ],
+  },
+  {
+    slug: "ai-x-post-prompt",
+    shortName: "AI X (Twitter) Post Prompt",
+    tagline:
+      "Draft a standalone X post or a tight thread that survives the 280-character limit.",
+    description:
+      "Free AI X / Twitter post prompt. Set topic, angle, and format, then open single posts or a thread in ChatGPT, Claude, Grok, or Perplexity.",
+    keywords:
+      "ai x post prompt, twitter thread chatgpt, tweet generator prompt, x content prompt",
+    related: [
+      "ai-multi-platform-post-prompt",
+      "ai-linkedin-post-prompt",
+      "ai-hashtag-strategy-prompt",
+      "character-counter",
+    ],
+    template: `Act as an X (Twitter) writer known for compression: you make one sharp point per post and never pad to fill characters.
+
+Write [FORMAT] about this.
+
+Topic: [TOPIC]
+Facts I can prove: [FACTS]
+Angle / contrarian take: [POV]
+Audience: [AUDIENCE]
+Goal: [POST GOAL]
+Voice: [VOICE]
+${PLATFORM_LIMITS.x}
+Hashtag rule: [HASHTAG RULE]
+Link to include (put it in a reply, not the hook): [LINK]
+
+Deliver:
+1. Five standalone post options, each under 280 characters, each strong enough to work with no thread attached.
+2. If a thread is requested: a 5–9 post thread where post 1 earns the expansion and every later post delivers one concrete idea.
+3. A character count in parentheses after each post.
+4. One reply-post suggestion for the link or source.
+
+Hard rules:
+- Never exceed 280 characters per post. Count before you answer; if a post is over, rewrite it shorter.
+- No thread-bait ("a 🧵 you cannot miss"), no fake stats, no stacked hashtags.
+- Cut hedging words: very, really, just, actually, basically.
+- One idea per post. If two ideas fit, split them.`,
+    defaults: {
+      FORMAT: "a 7-post thread plus 5 standalone options",
+      TOPIC: "editable AI prompt templates beat saved chat history",
+      FACTS:
+        "90+ prompts with editable placeholders; one click opens ChatGPT, Claude, Grok, or Perplexity; free, no signup",
+      POV: "most people re-type the same prompt weekly because their library is plain text",
+      AUDIENCE: "builders, marketers, and teachers who use AI daily",
+      "POST GOAL": "drive qualified clicks to try one prompt",
+      VOICE: "direct, specific, slightly dry — no hype",
+      "HASHTAG RULE": "",
+      LINK: "tools.ibrahimwali.com/category/ai",
+    },
+    optional: ["HASHTAG RULE", "LINK", "VOICE"],
+    howTo: [
+      "Pick single posts, a thread, or both in Format.",
+      "Add your angle — X rewards a specific take over a summary.",
+      "Leave hashtags blank to drop that rule from the prompt.",
+      "Open in your assistant, verify character counts, then post.",
+    ],
+    faqs: [
+      ...sharedFaqs("X post prompt"),
+      faq(
+        "Does it respect the 280-character limit?",
+        "It is instructed to count and rewrite anything over 280, and to print the count after each post so you can verify. Always spot-check — models miscount occasionally.",
+      ),
+      faq(
+        "Why keep links out of the first post?",
+        "Link-free hooks typically travel further, so the prompt moves the link into a reply. Test both for your account.",
+      ),
+    ],
+    benefits: [
+      "Character counts printed per post",
+      "Thread that works post-by-post",
+      "No thread-bait or hashtag stacking",
+    ],
+    guide: [
+      "Compression is the whole skill on X",
+      "X punishes padding. A good post makes one point that can be quoted on its own, and a good thread is a sequence of those posts rather than one essay chopped into pieces. This prompt asks for standalone options first, then a thread where post one earns the expansion.",
+      "Give it a real angle, not a topic summary. Fill the facts you can prove and leave hashtags blank if you do not use them — that line disappears from the prompt. Open in your assistant and check the printed character counts before posting.",
+      "Verify counts yourself with the character counter tool, confirm no statistic appeared that you did not provide, and keep the link in a reply if reach matters more than immediate clicks.",
+    ],
+  },
+  {
+    slug: "ai-instagram-caption-prompt",
+    shortName: "AI Instagram Caption Prompt",
+    tagline:
+      "Write Instagram captions with a first-line hook, alt text, and a clean hashtag split.",
+    description:
+      "Free AI Instagram caption prompt. Describe the post and goal, then open captions, alt text, and hashtags in ChatGPT, Claude, Grok, or Perplexity.",
+    keywords:
+      "ai instagram caption prompt, instagram content chatgpt, reels caption prompt, hashtag caption generator",
+    related: [
+      "ai-multi-platform-post-prompt",
+      "ai-reels-script-prompt",
+      "ai-hashtag-strategy-prompt",
+      "ai-image-generation-prompt",
+    ],
+    template: `Act as an Instagram content strategist who writes captions that earn saves and shares, not just passive likes.
+
+Write captions for this post.
+
+Post type: [FORMAT]
+Topic: [TOPIC]
+What is visible in the image or video: [VISUAL]
+Facts I can prove: [FACTS]
+Audience: [AUDIENCE]
+Goal: [POST GOAL]
+Voice: [VOICE]
+Call to action: [CTA]
+${PLATFORM_LIMITS.instagram}
+Hashtag rule: [HASHTAG RULE]
+Emoji rule: [EMOJI RULE]
+
+Deliver:
+1. Three caption options. For each: a first line under 125 characters that works before the "more" cut, then the body in short lines.
+2. Alt text for accessibility (describe what is actually visible, under 125 characters, no keyword stuffing).
+3. Hashtags split into: 3–5 placed in the caption, and the rest for the first comment, grouped as broad / niche / community.
+4. One "save-worthy" angle: why someone would keep this post rather than scroll past.
+
+Hard rules:
+- Caption stays under 2,200 characters.
+- No banned or spam-flagged hashtag patterns, no #followforfollow reciprocity bait.
+- Never describe anything that is not in the visual description above; alt text must match the real image.
+- No invented testimonials, prices, or results.`,
+    defaults: {
+      FORMAT: "carousel (6 slides)",
+      TOPIC: "three AI prompts that save a content team an hour a week",
+      VISUAL:
+        "clean text slides on paper-coloured background with one screenshot of the prompt editor",
+      FACTS: "prompts have editable placeholders; free; open in ChatGPT, Claude, or Grok",
+      AUDIENCE: "social media managers and solo creators",
+      "POST GOAL": "saves and profile visits",
+      VOICE: "warm, practical, no guru energy",
+      CTA: "save this and try the first prompt tonight",
+      "HASHTAG RULE": "max 12 total, relevant to AI tools and content workflow",
+      "EMOJI RULE": "sparingly, only to separate sections",
+    },
+    optional: ["HASHTAG RULE", "EMOJI RULE", "CTA", "VOICE"],
+    howTo: [
+      "Describe the post type and what is actually visible.",
+      "Set the goal — saves, comments, or profile visits change the caption.",
+      "Blank out hashtag or emoji rules to drop them from the prompt.",
+      "Open in your assistant, then paste into Instagram with the alt text.",
+    ],
+    faqs: [
+      ...sharedFaqs("Instagram caption prompt"),
+      faq(
+        "Why does it ask what is in the image?",
+        "So the caption and alt text describe the real asset. Without it, models invent visual details and the accessibility text becomes wrong.",
+      ),
+      faq(
+        "Should hashtags go in the caption or the first comment?",
+        "The prompt splits them: a few in the caption for context, the rest in a comment to keep the caption readable. Both placements are indexed.",
+      ),
+    ],
+    benefits: [
+      "First line written for the 125-character cut",
+      "Real alt text for accessibility",
+      "Tiered hashtags: broad, niche, community",
+    ],
+    guide: [
+      "Captions are read one line at a time",
+      "Instagram hides everything after roughly 125 characters, so the first line is the whole pitch. Saves and shares also matter more than likes for reach, which changes what a caption should do: it should give someone a reason to keep the post.",
+      "Describe what is genuinely visible so the caption and alt text stay honest, then set a single goal. Leave emoji or hashtag rules blank to remove them. Open the prompt in your assistant, then add the alt text in Instagram's accessibility field rather than the caption.",
+      "Check the alt text against the actual image, keep the caption under 2,200 characters, and avoid recycled hashtag blocks across every post.",
+    ],
+  },
+  {
+    slug: "ai-facebook-post-prompt",
+    shortName: "AI Facebook Post Prompt",
+    tagline:
+      "Write Facebook Page or Group posts tuned for short-form engagement and link previews.",
+    description:
+      "Free AI Facebook post prompt. Set topic, audience, and goal, then open Page or Group-ready drafts in ChatGPT, Claude, Grok, or Perplexity.",
+    keywords:
+      "ai facebook post prompt, facebook page content chatgpt, facebook group post prompt",
+    related: [
+      "ai-multi-platform-post-prompt",
+      "ai-social-captions-prompt",
+      "ai-community-reply-prompt",
+      "ai-ad-copy-prompt",
+    ],
+    template: `Act as a Facebook community manager who writes for a mixed, non-expert audience and knows that short posts usually outperform long ones here.
+
+Write a Facebook post.
+
+Surface: [SURFACE]
+Topic: [TOPIC]
+Facts I can prove: [FACTS]
+Audience: [AUDIENCE]
+Goal: [POST GOAL]
+Voice: [VOICE]
+Call to action: [CTA]
+${PLATFORM_LIMITS.facebook}
+Link to include: [LINK]
+Emoji rule: [EMOJI RULE]
+
+Deliver:
+1. One short version (roughly 40–80 characters of body copy) for maximum engagement.
+2. One medium version (2–4 short paragraphs) for when context matters.
+3. A link-preview pairing: suggested headline and one-line description for the shared page.
+4. Two conversation starters a page admin can post as the first comment.
+
+Hard rules:
+- Plain language, no industry jargon, no assumed prior knowledge.
+- No clickbait, no "share to win" mechanics, no invented offers or deadlines.
+- If the surface above is a Group, respect community norms: helpful first, promotion last or absent.
+- Every factual claim must come from the facts above.`,
+    defaults: {
+      SURFACE: "business Page",
+      TOPIC: "free browser tools that do not upload your files",
+      FACTS:
+        "image compressor, QR generator, and AI prompts run in the browser; no account required",
+      AUDIENCE: "small business owners and freelancers, mixed technical comfort",
+      "POST GOAL": "clicks to the tools page and saves",
+      VOICE: "friendly, plain, trustworthy",
+      CTA: "try the compressor before your next upload",
+      LINK: "tools.ibrahimwali.com",
+      "EMOJI RULE": "one or two, friendly not childish",
+    },
+    optional: ["LINK", "EMOJI RULE", "CTA", "VOICE"],
+    howTo: [
+      "Choose Page or Group — the tone and promotion rules differ.",
+      "Add plain-language facts your audience will understand.",
+      "Open in your assistant and pick the short or medium version.",
+      "Post from Facebook and pin a conversation starter as the first comment.",
+    ],
+    faqs: [
+      ...sharedFaqs("Facebook post prompt"),
+      faq(
+        "Why two lengths?",
+        "Short posts usually win on engagement, but some announcements genuinely need context. You get both and can choose per post.",
+      ),
+      faq(
+        "Can I use this for Groups?",
+        "Yes — set Surface to Group. The prompt then puts helpfulness first and keeps promotion minimal, which is what most group rules require.",
+      ),
+    ],
+    benefits: [
+      "Short and medium versions in one pass",
+      "Link preview headline included",
+      "Group-safe promotion rules",
+    ],
+    guide: [
+      "Facebook rewards plain language and short posts",
+      "Facebook audiences are broad and mixed. Jargon and long setups lose them, and short posts tend to outperform essays. Links also need a preview headline that makes sense on its own.",
+      "Set the surface, because a Page announcement and a Group contribution follow different rules. Fill plain-language facts, leave the link or emoji fields blank if unused, then open in your assistant.",
+      "Verify any offer or date against your real plans, keep promotional language out of Group posts unless the rules allow it, and test which length performs for your page.",
+    ],
+  },
+  {
+    slug: "ai-multi-platform-post-prompt",
+    shortName: "AI Multi-Platform Post Prompt",
+    tagline:
+      "One topic, native versions for every platform you select — not copy-paste duplicates.",
+    description:
+      "Free multi-platform social post prompt. Enter your topic and pick platforms, then open tailored LinkedIn, X, Instagram, Facebook, TikTok, and more in ChatGPT, Claude, Grok, or Perplexity.",
+    keywords:
+      "ai social media post prompt, multi platform content prompt, repurpose content chatgpt, cross posting prompt",
+    related: [
+      "ai-linkedin-post-prompt",
+      "ai-x-post-prompt",
+      "ai-instagram-caption-prompt",
+      "ai-content-calendar-prompt",
+    ],
+    template: `Act as a social media lead who writes natively for each platform. You never paste the same text everywhere; you rebuild the idea for how each feed actually reads.
+
+Create platform-native posts from one idea.
+
+Platforms to write for: [PLATFORM]
+Topic: [TOPIC]
+Context and facts I can prove: [FACTS]
+Audience: [AUDIENCE]
+Goal: [POST GOAL]
+My point of view: [POV]
+Voice: [VOICE]
+Call to action: [CTA]
+Link: [LINK]
+Hashtag rule: [HASHTAG RULE]
+Emoji rule: [EMOJI RULE]
+
+Platform briefs — apply only the ones I listed above:
+${PLATFORM_LIMITS.compact}
+
+Deliver, per selected platform, under its own heading:
+1. The post, written natively for that platform's length and reading pattern.
+2. A hook line built for that platform's visible-text cut.
+3. Hashtags or keywords in that platform's convention (and none where the platform does not reward them).
+4. Format note: what asset it needs (image, carousel, video, link preview) and where the link goes.
+5. Character or duration count so I can verify the fit.
+
+Hard rules:
+- Never reuse the same sentences across platforms. Different reading pattern means different writing.
+- Respect each platform's stated limit; if a draft exceeds it, rewrite shorter before answering.
+- Keep one consistent claim set across platforms; only the facts above may be stated.
+- Note in one line if you believe any stated platform limit has changed rather than silently ignoring it.`,
+    defaults: {
+      PLATFORM: "LinkedIn, X (Twitter), Instagram, Facebook",
+      TOPIC: "launching 90+ editable AI prompt pages with one-click open in ChatGPT, Claude, and Grok",
+      FACTS:
+        "every prompt has editable [placeholders]; tagged by audience such as Finance, Teachers, SEO; free with no signup; editing stays in the browser until you open an assistant",
+      AUDIENCE: "content teams, educators, developers, and operators who use AI weekly",
+      "POST GOAL": "qualified clicks and saves, not vanity reach",
+      POV: "a prompt library only works when it is editable and tagged for a real job",
+      VOICE: "practical, specific, no hype",
+      CTA: "open the prompt that matches the task you repeat most",
+      LINK: "tools.ibrahimwali.com/category/ai",
+      "HASHTAG RULE": "platform-appropriate only: a few on LinkedIn and Instagram, none on X",
+      "EMOJI RULE": "minimal; none on LinkedIn and X",
+    },
+    optional: ["LINK", "HASHTAG RULE", "EMOJI RULE", "CTA", "VOICE", "POV"],
+    howTo: [
+      "List the platforms you need in the Platform field.",
+      "Add the topic plus the facts and point of view you can stand behind.",
+      "Blank out link, hashtag, or emoji rules to remove those lines.",
+      "Open in your assistant, then schedule each native version separately.",
+    ],
+    faqs: [
+      ...sharedFaqs("multi-platform post prompt"),
+      faq(
+        "How is this different from copy-pasting one post everywhere?",
+        "The prompt carries a brief for each platform — visible-character cuts, length limits, hashtag conventions, and where links belong — and forbids reusing the same sentences across feeds.",
+      ),
+      faq(
+        "Can I select just two platforms?",
+        "Yes. It only writes for the platforms you list, and ignores the briefs for the rest.",
+      ),
+      faq(
+        "Are the platform limits guaranteed current?",
+        "No. Platforms change rules often. The prompt asks the model to flag any limit it believes has changed, and you should verify anything critical.",
+      ),
+    ],
+    benefits: [
+      "Native rewrite per platform, not duplicates",
+      "Character and duration counts to verify fit",
+      "Pick only the platforms you publish on",
+    ],
+    guide: [
+      "Repurposing is rewriting, not reposting",
+      "The same idea needs different shapes: LinkedIn hides text after roughly 210 characters, X caps posts at 280, Instagram cuts at about 125, Reddit punishes promotion, and Pinterest indexes keywords rather than hashtags. Pasting one block everywhere guarantees it underperforms on at least three of them.",
+      "List only the platforms you actually publish on, give the model one consistent claim set, and state your point of view. Leave link, hashtag, or emoji rules blank to remove them. Open in your assistant and review each platform block on its own.",
+      "Confirm the counts, make sure claims stayed identical across platforms, and treat the built-in limits as strong defaults rather than permanent facts — platforms change these regularly.",
+    ],
+  },
+  {
+    slug: "ai-reels-script-prompt",
+    shortName: "AI Reels & Shorts Script Prompt",
+    tagline:
+      "Script vertical video with a 2-second hook, on-screen text, and a clean payoff.",
+    description:
+      "Free AI Reels and Shorts script prompt. Set topic and length, then open a shot-by-shot vertical video script in ChatGPT, Claude, Grok, or Perplexity.",
+    keywords:
+      "ai reels script prompt, youtube shorts script chatgpt, tiktok script prompt, vertical video script",
+    related: [
+      "ai-tiktok-script-prompt",
+      "ai-instagram-caption-prompt",
+      "ai-video-script-prompt",
+      "ai-multi-platform-post-prompt",
+    ],
+    template: `Act as a short-form video writer. You know the first two seconds decide whether anything else gets watched, and that retention comes from pace and payoff, not from intros.
+
+Write a vertical video script.
+
+Platform: [PLATFORM]
+Length: [DURATION] seconds
+Topic: [TOPIC]
+Facts I can prove: [FACTS]
+Audience: [AUDIENCE]
+Goal: [POST GOAL]
+What I can actually film or screen-record: [VISUAL]
+Voice: [VOICE]
+Call to action: [CTA]
+${PLATFORM_LIMITS.shortVideo}
+
+Deliver a table with one row per beat: Timecode | Spoken line | On-screen text | Shot / b-roll.
+Then add:
+1. Three hook options for seconds 0–2, each visual as well as verbal.
+2. A retention note: where viewers are most likely to drop and what keeps them.
+3. A caption under 150 characters plus a pinned-comment idea.
+4. A loop or payoff line for the final second.
+
+Hard rules:
+- No "hey guys, welcome back" intro. Start at the value.
+- Spoken lines must be sayable in one breath; keep on-screen text under 8 words per card.
+- Total spoken words must fit the stated length at roughly 2.5 words per second — count and adjust.
+- No invented statistics, trending-sound names, or results.`,
+    defaults: {
+      PLATFORM: "Instagram Reels and YouTube Shorts",
+      DURATION: "30",
+      TOPIC: "stop retyping the same AI prompt every week",
+      FACTS: "editable placeholder fields; one click opens ChatGPT or Claude; free, no signup",
+      AUDIENCE: "creators and marketers who use AI but have no prompt system",
+      "POST GOAL": "saves and profile visits",
+      VISUAL: "screen recording of filling placeholders then clicking Open in ChatGPT",
+      VOICE: "fast, plain, no hype",
+      CTA: "save this for your next content day",
+    },
+    optional: ["CTA", "VOICE"],
+    howTo: [
+      "Set platform, duration, and what you can realistically film.",
+      "Add the facts and goal for the video.",
+      "Open in your assistant and read the script against a timer.",
+      "Trim lines until the spoken words fit the duration.",
+    ],
+    faqs: [
+      ...sharedFaqs("Reels and Shorts script prompt"),
+      faq(
+        "Does it account for video length?",
+        "Yes. It budgets roughly 2.5 spoken words per second against your duration and is told to count and cut rather than overrun.",
+      ),
+      faq(
+        "Will it suggest trending audio?",
+        "It is told not to invent sound names. Pick trending audio inside the app, where the list is current.",
+      ),
+    ],
+    benefits: [
+      "Beat-by-beat table with on-screen text",
+      "Hooks designed for seconds 0–2",
+      "Word budget matched to duration",
+    ],
+    guide: [
+      "Short video is won or lost in two seconds",
+      "Vertical video has no patience for introductions. The hook must be visual and verbal at once, the pace has to stay quick, and the final second should either pay off or loop. A script that reads well on paper still fails if the spoken words do not fit the runtime.",
+      "Tell it what you can genuinely film — a screen recording, a talking head, b-roll you own — so the shot column is usable. Set the duration honestly. Open in your assistant, then read the script aloud against a timer and cut whatever makes you rush.",
+      "Verify the word budget by reading it out loud, confirm no statistic appeared that you did not supply, and choose trending audio inside the app rather than trusting a model's memory.",
+    ],
+  },
+  {
+    slug: "ai-tiktok-script-prompt",
+    shortName: "AI TikTok Script Prompt",
+    tagline:
+      "Write TikTok scripts with a native hook, on-screen text, and a non-salesy payoff.",
+    description:
+      "Free AI TikTok script prompt. Describe the idea and what you can film, then open a TikTok-native script in ChatGPT, Claude, Grok, or Perplexity.",
+    keywords:
+      "ai tiktok script prompt, tiktok content chatgpt, tiktok hook prompt, short video script prompt",
+    related: [
+      "ai-reels-script-prompt",
+      "ai-multi-platform-post-prompt",
+      "ai-instagram-caption-prompt",
+      "ai-video-script-prompt",
+    ],
+    template: `Act as a TikTok creator who gets watched because the videos feel native — no ad voice, no corporate intro, no bait.
+
+Write a TikTok script.
+
+Length: [DURATION] seconds
+Topic: [TOPIC]
+Hook style: [HOOK STYLE]
+Facts I can prove: [FACTS]
+Audience: [AUDIENCE]
+Goal: [POST GOAL]
+What I can film: [VISUAL]
+Voice: [VOICE]
+Call to action: [CTA]
+${PLATFORM_LIMITS.tiktok}
+
+Deliver:
+1. Beat table: Timecode | Spoken line | On-screen text | Shot.
+2. Three hooks in different styles (problem callout, result-first, mild contrarian) — each playable in under 2 seconds.
+3. Caption under 150 characters with 2–4 discovery-relevant hashtags.
+4. A comment-bait question that is genuinely useful, not "drop a 🔥".
+5. One native-feel note: what makes this not look like an ad.
+
+Hard rules:
+- Speak like a person on their phone, not a brand on a billboard.
+- No medical, financial, or earnings claims. No invented stats or testimonials.
+- On-screen text under 8 words per card; keep it clear of the UI safe zones.
+- Spoken words must fit the stated length at roughly 2.5 words per second — count and adjust.`,
+    defaults: {
+      DURATION: "25",
+      TOPIC: "the fastest way to stop rewriting AI prompts",
+      "HOOK STYLE": "problem callout",
+      FACTS: "fill the placeholders, click open in ChatGPT; free and needs no account",
+      AUDIENCE: "students and young professionals who use AI for coursework and work tasks",
+      "POST GOAL": "profile visits and saves",
+      VISUAL: "phone screen recording plus one hand-on-keyboard shot",
+      VOICE: "casual, quick, friendly",
+      CTA: "try it on your next assignment",
+    },
+    optional: ["CTA", "VOICE", "HOOK STYLE"],
+    howTo: [
+      "Set length, hook style, and what you can film.",
+      "Add provable facts — TikTok audiences punish overclaiming.",
+      "Open in your assistant, then shoot against the beat table.",
+      "Add trending audio inside the app.",
+    ],
+    faqs: [
+      ...sharedFaqs("TikTok script prompt"),
+      faq(
+        "Why does it avoid claims?",
+        "Earnings, health, and results claims break platform policy in many regions and destroy trust. The prompt restricts output to the facts you supply.",
+      ),
+      faq(
+        "Can I use the same script on Reels?",
+        "Mostly, but pacing and caption conventions differ. Use the Reels and Shorts prompt for a version tuned to those feeds.",
+      ),
+    ],
+    benefits: [
+      "Three hook styles to test",
+      "Native tone instead of ad voice",
+      "Safe-zone aware on-screen text",
+    ],
+    guide: [
+      "TikTok rejects the ad voice instantly",
+      "What works here feels like a person talking to their camera, not a brand broadcasting. The hook has to land inside two seconds, on-screen text has to stay out of the interface safe zones, and claims have to be modest or the comments will do the fact-checking for you.",
+      "Describe exactly what you can film so the shot column is shootable, then set a realistic duration. Open in your assistant, shoot against the beat table, and pick audio inside the app where the trending list is live.",
+      "Read the spoken lines against a timer, remove anything that sounds scripted, and confirm no claim slipped in that you cannot support.",
+    ],
+  },
+  {
+    slug: "ai-youtube-metadata-prompt",
+    shortName: "AI YouTube Title & Description Prompt",
+    tagline:
+      "Generate YouTube titles, descriptions, chapters, and tags that match the actual video.",
+    description:
+      "Free AI YouTube metadata prompt. Describe the video, then open titles, descriptions, chapters, and tags in ChatGPT, Claude, Grok, or Perplexity.",
+    keywords:
+      "ai youtube title prompt, youtube description chatgpt, video seo prompt, youtube tags prompt",
+    related: [
+      "ai-video-script-prompt",
+      "ai-reels-script-prompt",
+      "ai-seo-meta-prompt",
+      "ai-podcast-notes-prompt",
+    ],
+    template: `Act as a YouTube strategist who writes metadata that matches the video honestly and still earns the click.
+
+Write metadata for this video.
+
+Video topic: [TOPIC]
+What the video actually shows or teaches: [FACTS]
+Audience: [AUDIENCE]
+Search intent / query I want to match: [KEYWORD]
+Video length: [DURATION]
+Goal: [POST GOAL]
+Timestamps or section notes I already have: [NOTES]
+${PLATFORM_LIMITS.youtube}
+Link or resource to include: [LINK]
+
+Deliver:
+1. Eight title options: five search-led, three curiosity-led. Keep each under 60 characters and mark the character count.
+2. A description: first 150 characters that work as the visible snippet, then full context, then resources, then a short standard footer.
+3. Chapters as "0:00 Label" lines built only from the timestamps I pasted — mark gaps [TO CONFIRM] rather than inventing times.
+4. 8–12 tags, specific before generic.
+5. Thumbnail text suggestions: three options, maximum four words each.
+6. One pinned-comment idea.
+
+Hard rules:
+- A title must never promise something the video does not deliver. No "you won't believe", no fake urgency.
+- Do not invent chapter timestamps, sponsor names, or view counts.
+- Keep titles readable: no ALL CAPS walls, at most one bracketed qualifier.`,
+    defaults: {
+      TOPIC: "building a reusable AI prompt library you will actually use",
+      FACTS:
+        "walks through editable placeholder prompts, tagging by audience, and opening them in ChatGPT and Claude",
+      AUDIENCE: "creators and knowledge workers who use AI but have no system",
+      KEYWORD: "ai prompt library",
+      DURATION: "9 minutes",
+      "POST GOAL": "subscribers from search traffic",
+      NOTES: "0:00 intro; 1:10 the problem; 3:00 placeholder demo; 6:30 tagging; 8:20 recap",
+      LINK: "tools.ibrahimwali.com/category/ai",
+    },
+    optional: ["LINK", "NOTES"],
+    howTo: [
+      "Describe what the video genuinely delivers.",
+      "Paste your real timestamps so chapters are not invented.",
+      "Open in your assistant and pick a title you can defend.",
+      "Paste the description and chapters into YouTube Studio.",
+    ],
+    faqs: [
+      ...sharedFaqs("YouTube metadata prompt"),
+      faq(
+        "Will it invent chapter timestamps?",
+        "No. It can only use the timestamps you paste and must mark missing ones [TO CONFIRM].",
+      ),
+      faq(
+        "Why limit titles to 60 characters?",
+        "Longer titles get truncated in many surfaces. Sixty characters keeps the promise visible everywhere.",
+      ),
+    ],
+    benefits: [
+      "Search-led and curiosity-led title options",
+      "Description written for the 150-character snippet",
+      "Chapters grounded in your real timestamps",
+    ],
+    guide: [
+      "Metadata should match the video, then earn the click",
+      "YouTube titles are a promise. Overstate it and the retention curve collapses, which costs more than the extra click was worth. Descriptions have one visible snippet of roughly 150 characters, chapters need real timestamps, and tags matter far less than a title that matches intent.",
+      "Say plainly what the video delivers and paste your actual section times. Open in your assistant, then choose the title you would still defend after a viewer watches the whole thing.",
+      "Verify chapters against the finished edit, remove any claim the video does not support, and keep the description footer consistent across uploads.",
+    ],
+  },
+  {
+    slug: "ai-threads-post-prompt",
+    shortName: "AI Threads Post Prompt",
+    tagline:
+      "Write conversational Threads posts that invite replies without hashtag clutter.",
+    description:
+      "Free AI Threads post prompt. Add topic and angle, then open conversational Threads drafts in ChatGPT, Claude, Grok, or Perplexity.",
+    keywords:
+      "ai threads post prompt, meta threads content chatgpt, threads caption prompt",
+    related: [
+      "ai-x-post-prompt",
+      "ai-multi-platform-post-prompt",
+      "ai-instagram-caption-prompt",
+      "ai-community-reply-prompt",
+    ],
+    template: `Act as a writer who understands Threads: it rewards conversation and candour more than polished broadcast copy.
+
+Write Threads posts.
+
+Topic: [TOPIC]
+Facts I can prove: [FACTS]
+Angle: [POV]
+Audience: [AUDIENCE]
+Goal: [POST GOAL]
+Voice: [VOICE]
+${PLATFORM_LIMITS.threads}
+
+Deliver:
+1. Four standalone posts under 500 characters, each with a different entry point (observation, question, small story, useful tip).
+2. One short chain of three connected posts for the strongest idea.
+3. A reply-starter I can add myself to keep the thread alive.
+4. Character count after each post.
+
+Hard rules:
+- Conversational, first person, no corporate announcement voice.
+- At most one hashtag, and only if it genuinely aids discovery.
+- No reposted X copy — write for a slower, chattier feed.
+- Only the facts above may be stated as true.`,
+    defaults: {
+      TOPIC: "what people actually edit when they reuse an AI prompt",
+      FACTS:
+        "our prompt pages expose every variable as an editable field; most people change audience, tone, and length first",
+      POV: "the interesting part of prompting is the variables, not the magic words",
+      AUDIENCE: "people experimenting with AI tools daily",
+      "POST GOAL": "replies and follows",
+      VOICE: "curious, candid, low-key",
+    },
+    optional: ["VOICE", "POV"],
+    howTo: [
+      "Add a topic and a genuine observation.",
+      "Open in your assistant and pick the entry point that fits your feed.",
+      "Post and add the reply-starter yourself.",
+      "Reply to comments quickly — Threads rewards it.",
+    ],
+    faqs: [
+      ...sharedFaqs("Threads post prompt"),
+      faq(
+        "Can I reuse my X posts here?",
+        "You can, but they usually underperform. The prompt writes for a chattier, slower feed and a 500-character limit instead of 280.",
+      ),
+    ],
+    benefits: [
+      "Four different conversational entry points",
+      "500-character counts included",
+      "Minimal hashtag usage by design",
+    ],
+    guide: [
+      "Threads is a conversation, not a broadcast",
+      "Posts that do well here read like something you would actually say, and replies drive most of the reach. Hashtag stacking looks out of place, and reposted X copy reads as too clipped.",
+      "Give it a real observation rather than an announcement. Open in your assistant, pick the entry point that suits your account, then post and answer replies promptly.",
+      "Check the character counts, keep hashtags to one or none, and avoid publishing the identical text you already posted elsewhere.",
+    ],
+  },
+  {
+    slug: "ai-reddit-post-prompt",
+    shortName: "AI Reddit Post Prompt",
+    tagline:
+      "Draft Reddit posts that respect subreddit rules and disclose self-promotion honestly.",
+    description:
+      "Free AI Reddit post prompt. Set subreddit and intent, then open a rules-aware draft in ChatGPT, Claude, Grok, or Perplexity.",
+    keywords:
+      "ai reddit post prompt, reddit content chatgpt, subreddit post prompt, reddit self promotion rules",
+    related: [
+      "ai-multi-platform-post-prompt",
+      "ai-community-reply-prompt",
+      "ai-research-brief-prompt",
+      "ai-faq-generator-prompt",
+    ],
+    template: `Act as a long-time Redditor who knows that promotion without contribution gets removed, downvoted, or banned.
+
+Draft a Reddit post.
+
+Subreddit: [SUBREDDIT]
+Subreddit rules I know: [RULES]
+Topic: [TOPIC]
+What I genuinely contribute: [FACTS]
+My relationship to the subject (disclose honestly): [DISCLOSURE]
+Audience: [AUDIENCE]
+Goal: [POST GOAL]
+${PLATFORM_LIMITS.reddit}
+
+Deliver:
+1. Three title options under 300 characters, written the way that subreddit actually titles posts.
+2. The post body: context, the substance, then a clear question or discussion prompt.
+3. A one-line honest disclosure of my affiliation, placed where the community expects it.
+4. A TL;DR of two sentences maximum.
+5. A rules check: list anything in the draft that could break the rules I pasted, and how to fix it.
+
+Hard rules:
+- Contribution first. If the post only exists to promote something, say so plainly and keep it short.
+- No marketing voice, no emoji headers, no exclamation stacking.
+- Do not invent subreddit rules; if the rules I pasted are thin, say which ones I must verify before posting.
+- Never fabricate experience, credentials, or results.`,
+    defaults: {
+      SUBREDDIT: "r/productivity",
+      RULES: "no low-effort posts; self-promotion only with disclosure and value; no referral links",
+      TOPIC: "a system for reusing AI prompts instead of retyping them",
+      FACTS:
+        "a free set of editable prompt templates with placeholder fields; works with any assistant; no signup",
+      DISCLOSURE: "I built the tool being discussed",
+      AUDIENCE: "people who already use AI for work and dislike copy-paste workflows",
+      "POST GOAL": "useful discussion, and clicks only if the thread finds it relevant",
+    },
+    optional: [],
+    howTo: [
+      "Read the subreddit rules and paste the ones that apply.",
+      "State your affiliation honestly in the Disclosure field.",
+      "Open in your assistant and run the rules check it returns.",
+      "Post, then reply to comments like a participant, not a marketer.",
+    ],
+    faqs: [
+      ...sharedFaqs("Reddit post prompt"),
+      faq(
+        "Will this get around subreddit promotion rules?",
+        "No, and it should not try. It drafts a contribution-first post with honest disclosure and flags parts of your draft that could break the rules you pasted.",
+      ),
+      faq(
+        "Does it know every subreddit's rules?",
+        "No. It uses only the rules you paste and tells you which ones you still need to verify.",
+      ),
+    ],
+    benefits: [
+      "Contribution-first structure",
+      "Honest disclosure line included",
+      "Rules check against your pasted rules",
+    ],
+    guide: [
+      "Reddit notices marketing immediately",
+      "The fastest way to fail on Reddit is to post something that reads like a press release. Communities expect contribution, native titling, and honest disclosure when you are connected to what you are discussing. Rules also vary wildly between subreddits.",
+      "Paste the actual rules from the sidebar and disclose your affiliation plainly. Open in your assistant, then act on the rules check before you post. Reply to comments as a participant.",
+      "Verify any rule the prompt flagged as unknown, strip remaining marketing phrasing, and accept that some subreddits will not allow your post at all.",
+    ],
+  },
+  {
+    slug: "ai-pinterest-pin-prompt",
+    shortName: "AI Pinterest Pin Prompt",
+    tagline:
+      "Write keyword-led Pinterest titles and descriptions built for search, not hashtags.",
+    description:
+      "Free AI Pinterest pin prompt. Describe the pin and keyword, then open titles, descriptions, and board ideas in ChatGPT, Claude, Grok, or Perplexity.",
+    keywords:
+      "ai pinterest pin prompt, pinterest description chatgpt, pinterest seo prompt, pin title prompt",
+    related: [
+      "ai-multi-platform-post-prompt",
+      "ai-seo-meta-prompt",
+      "ai-image-generation-prompt",
+      "ai-blog-outline-prompt",
+    ],
+    template: `Act as a Pinterest SEO specialist. Pinterest behaves like a visual search engine, so keywords matter and hashtags mostly do not.
+
+Write pin copy.
+
+Pin topic: [TOPIC]
+Destination page: [LINK]
+Primary keyword: [KEYWORD]
+Supporting keywords: [KEYWORDS]
+What the pin image shows: [VISUAL]
+Audience: [AUDIENCE]
+Goal: [POST GOAL]
+${PLATFORM_LIMITS.pinterest}
+
+Deliver:
+1. Five pin titles, front-loading the keyword, each under 40 characters of visible text.
+2. Three descriptions under 500 characters that read naturally and include supporting keywords without stuffing.
+3. Three text-overlay options for the image, maximum five words each.
+4. Board suggestions: two existing-board themes and one new board idea with a keyword-rich name.
+5. One note on search intent: what a searcher expects to find after clicking.
+
+Hard rules:
+- Keywords must read like a human sentence. No comma-separated keyword dumps.
+- No hashtag blocks; at most one if genuinely useful.
+- The copy must match the described image and the destination page — no bait.
+- No invented prices, availability, or claims.`,
+    defaults: {
+      TOPIC: "free AI prompt templates for content planning",
+      LINK: "tools.ibrahimwali.com/category/ai",
+      KEYWORD: "ai prompt templates",
+      KEYWORDS: "content planning, chatgpt prompts, social media templates, free tools",
+      VISUAL: "vertical graphic with the words “90+ editable AI prompts” on a paper-toned background",
+      AUDIENCE: "bloggers, small business owners, and content planners",
+      "POST GOAL": "saves and outbound clicks to the prompt library",
+    },
+    optional: ["KEYWORDS"],
+    howTo: [
+      "Pick one primary keyword and a few supporting ones.",
+      "Describe the pin image and destination honestly.",
+      "Open in your assistant and choose a front-loaded title.",
+      "Publish with the text overlay on a vertical image.",
+    ],
+    faqs: [
+      ...sharedFaqs("Pinterest pin prompt"),
+      faq(
+        "Why no hashtags?",
+        "Pinterest works as a search engine. Keywords in the title and description do the discovery work, and hashtag blocks add clutter without much benefit.",
+      ),
+    ],
+    benefits: [
+      "Keyword-front-loaded titles",
+      "Natural-language descriptions, no stuffing",
+      "Board and overlay suggestions",
+    ],
+    guide: [
+      "Pinterest is search, not social",
+      "People arrive with an intent and type it in. That makes the primary keyword and its placement far more important than hashtags, and it makes mismatch between pin, description, and landing page very costly.",
+      "Choose one primary keyword, describe the image truthfully, and name the destination. Open in your assistant, then pick the title that front-loads the keyword while still reading like a sentence.",
+      "Check that the landing page delivers what the pin promises, avoid keyword dumps, and keep a consistent board structure so related pins reinforce each other.",
+    ],
+  },
+  {
+    slug: "ai-carousel-slides-prompt",
+    shortName: "AI Carousel Slides Prompt",
+    tagline:
+      "Build slide-by-slide carousel copy for LinkedIn or Instagram with one idea per slide.",
+    description:
+      "Free AI carousel prompt. Set topic and slide count, then open slide-by-slide copy in ChatGPT, Claude, Grok, or Perplexity.",
+    keywords:
+      "ai carousel prompt, linkedin carousel chatgpt, instagram carousel copy prompt, slide copy prompt",
+    related: [
+      "ai-linkedin-post-prompt",
+      "ai-instagram-caption-prompt",
+      "ai-presentation-prompt",
+      "ai-image-generation-prompt",
+    ],
+    template: `Act as a carousel designer-writer. You know a carousel only works if slide one earns the swipe and every slide after it delivers exactly one idea.
+
+Write carousel copy.
+
+Platform: [PLATFORM]
+Slides: [SLIDE COUNT]
+Topic: [TOPIC]
+Facts I can prove: [FACTS]
+Audience: [AUDIENCE]
+Goal: [POST GOAL]
+Voice: [VOICE]
+Call to action: [CTA]
+${PLATFORM_LIMITS.carousel}
+
+Deliver:
+1. A slide table: Slide | Headline (max 8 words) | Supporting line (max 20 words) | Visual suggestion.
+2. Three cover-slide options, each promising one specific outcome.
+3. A final slide with the CTA and one reason to follow or save.
+4. The accompanying post caption, written natively for the platform above.
+5. A swipe-through check: confirm each slide can be understood in under three seconds.
+
+Hard rules:
+- One idea per slide. If a slide needs two sentences to explain, split it.
+- Headlines must be readable at thumbnail size — short words, no full sentences.
+- No invented statistics on any slide; use only the facts above.
+- Do not repeat the cover headline verbatim on the last slide.`,
+    defaults: {
+      PLATFORM: "LinkedIn",
+      "SLIDE COUNT": "8",
+      TOPIC: "five AI prompts that replace recurring busywork",
+      FACTS:
+        "prompts for meeting minutes, budget variance, SEO meta, lesson plans, and social posts; all editable and free",
+      AUDIENCE: "managers and content leads drowning in repeat tasks",
+      "POST GOAL": "saves and profile visits",
+      VOICE: "clear, confident, practical",
+      CTA: "save this and start with the one you do weekly",
+    },
+    optional: ["CTA", "VOICE"],
+    howTo: [
+      "Set platform and slide count.",
+      "List the facts each slide can draw from.",
+      "Open in your assistant and build slides from the table.",
+      "Export vertical slides and post with the caption provided.",
+    ],
+    faqs: [
+      ...sharedFaqs("carousel prompt"),
+      faq(
+        "How many slides work best?",
+        "Eight to ten is a common sweet spot: enough to build momentum, short enough to finish. The prompt follows the count you set.",
+      ),
+    ],
+    benefits: [
+      "Slide table ready for design",
+      "Thumbnail-readable headlines",
+      "Native caption included",
+    ],
+    guide: [
+      "A carousel is a sequence of single ideas",
+      "Cover slides sell the swipe and every following slide has about three seconds to land. Carousels fail when a slide carries two ideas, when headlines are full sentences, or when the last slide simply repeats the cover.",
+      "Set the real slide count and list your facts. Open in your assistant, then design from the table — headline, supporting line, visual — and keep text large enough to read at thumbnail size.",
+      "Swipe through your own draft and cut any slide you cannot grasp instantly, verify no statistic was invented, and make the final slide earn the follow rather than echo the cover.",
+    ],
+  },
+  {
+    slug: "ai-hashtag-strategy-prompt",
+    shortName: "AI Hashtag Strategy Prompt",
+    tagline:
+      "Build tiered hashtag sets per platform instead of recycling the same block.",
+    description:
+      "Free AI hashtag strategy prompt. Set niche and platform, then open tiered hashtag sets in ChatGPT, Claude, Grok, or Perplexity.",
+    keywords:
+      "ai hashtag prompt, hashtag strategy chatgpt, instagram hashtags prompt, linkedin hashtags prompt",
+    related: [
+      "ai-instagram-caption-prompt",
+      "ai-multi-platform-post-prompt",
+      "ai-social-bio-prompt",
+      "ai-seo-meta-prompt",
+    ],
+    template: `Act as a social strategist who treats hashtags as a discovery tool with diminishing returns, not a magic multiplier.
+
+Build a hashtag strategy.
+
+Platform: [PLATFORM]
+Niche / topic: [TOPIC]
+Account size: [LEVEL]
+Audience: [AUDIENCE]
+Content themes: [PILLARS]
+Goal: [POST GOAL]
+${PLATFORM_LIMITS.hashtags}
+
+Deliver:
+1. Three tiers per platform: broad reach, mid-size niche, and small community tags, with the recommended count for that platform.
+2. Two rotation sets so I am not posting the identical block every time.
+3. Tags to avoid and why (banned-pattern risk, bot-heavy, off-topic, or too generic).
+4. A branded-tag suggestion with a one-line reason to use it.
+5. A measurement note: what to check after two weeks to know if a tier is working.
+
+Hard rules:
+- Do not claim exact follower counts or post volumes for any tag; label all size estimates as approximate and tell me to verify in-app.
+- Respect each platform's convention: a few tags on LinkedIn, minimal on X, none-to-one on Threads, keywords instead of hashtags on Pinterest.
+- No engagement-pod or follow-for-follow tags.
+- Only suggest tags that genuinely relate to the niche above.`,
+    defaults: {
+      PLATFORM: "Instagram and LinkedIn",
+      TOPIC: "practical AI tools and prompt workflows",
+      LEVEL: "small account, under 5,000 followers",
+      AUDIENCE: "content teams, educators, and solo operators",
+      PILLARS: "prompt tutorials, workflow teardowns, tool reviews, privacy tips",
+      "POST GOAL": "reach the right niche audience rather than maximum impressions",
+    },
+    optional: ["PILLARS"],
+    howTo: [
+      "Name your platform, niche, and account size.",
+      "Open in your assistant to get tiered sets.",
+      "Verify tag sizes inside the app before committing.",
+      "Rotate sets and review performance after two weeks.",
+    ],
+    faqs: [
+      ...sharedFaqs("hashtag strategy prompt"),
+      faq(
+        "Can it tell me exact hashtag volumes?",
+        "No, and it is instructed not to pretend. Model training data goes stale fast. Check sizes in the app's search before you commit a set.",
+      ),
+    ],
+    benefits: [
+      "Tiered sets with rotation",
+      "Platform-appropriate counts",
+      "Avoid-list with reasons",
+    ],
+    guide: [
+      "Hashtags are a small lever, used carefully",
+      "A single recycled block of thirty tags is the common mistake. Tiering by size, rotating sets, and matching each platform's convention does more than volume, and some platforms barely use hashtags at all.",
+      "Give your niche and honest account size so tier suggestions make sense. Open in your assistant, then verify tag sizes in the app — no model has current volumes.",
+      "Track which tier actually brings non-followers after two weeks, drop generic tags that attract bots, and never copy a block across platforms with different conventions.",
+    ],
+  },
+  {
+    slug: "ai-content-calendar-prompt",
+    shortName: "AI Content Calendar Prompt",
+    tagline:
+      "Plan a multi-week social calendar with pillars, platform mix, and realistic cadence.",
+    description:
+      "Free AI content calendar prompt. Set pillars and cadence, then open a week-by-week social plan in ChatGPT, Claude, Grok, or Perplexity.",
+    keywords:
+      "ai content calendar prompt, social media calendar chatgpt, content planning prompt, posting schedule prompt",
+    related: [
+      "ai-multi-platform-post-prompt",
+      "ai-linkedin-post-prompt",
+      "ai-newsletter-prompt",
+      "ai-okr-prompt",
+    ],
+    template: `Act as a content lead planning a calendar that a small team can genuinely sustain, not an ambitious schedule that collapses in week two.
+
+Build a social content calendar.
+
+Platforms: [PLATFORM]
+Weeks to plan: [WEEK COUNT]
+Content pillars: [PILLARS]
+Posting cadence I can sustain: [CADENCE]
+Audience: [AUDIENCE]
+Business goal: [POST GOAL]
+Assets I already have: [FACTS]
+Key dates or launches: [NOTES]
+
+Deliver:
+1. A week-by-week table: Week | Day | Platform | Pillar | Working title | Format | Asset needed | CTA.
+2. A pillar balance check: percentage of posts per pillar, and a warning if promotion exceeds roughly one in four posts.
+3. Repurposing map: which single pieces feed multiple platforms, and how each gets rewritten natively.
+4. A production reality check: total assets needed per week versus my stated cadence, flagged if unrealistic.
+5. Five evergreen backups for weeks when nothing gets made.
+
+Hard rules:
+- Never schedule more than the stated cadence allows. If the pillars cannot fit, reduce scope and say what you cut.
+- No invented launch dates, events, or data. Use only the key dates and assets I listed.
+- Every post needs a reason to exist tied to the business goal above.
+- Mark anything that depends on an asset I have not confirmed as [TO CONFIRM].`,
+    defaults: {
+      PLATFORM: "LinkedIn, Instagram, X (Twitter)",
+      "WEEK COUNT": "4",
+      PILLARS: "prompt tutorials, workflow teardowns, privacy and local-first tooling, behind the build",
+      CADENCE: "3 posts per week on LinkedIn, 2 on Instagram, 5 short posts on X",
+      AUDIENCE: "content teams, educators, and developers who use AI weekly",
+      "POST GOAL": "qualified visits to the AI prompt library and newsletter signups",
+      FACTS: "90+ prompt pages live; screen recordings available; no paid ad budget",
+      NOTES: "finance and sales prompt pack ships in week 2",
+    },
+    optional: ["NOTES"],
+    howTo: [
+      "State the cadence you can actually sustain.",
+      "List pillars and the assets you already have.",
+      "Open in your assistant and review the reality check.",
+      "Cut scope before week one rather than after.",
+    ],
+    faqs: [
+      ...sharedFaqs("content calendar prompt"),
+      faq(
+        "Will it overload my schedule?",
+        "It is instructed to respect your stated cadence, flag when pillars do not fit, and tell you what it cut instead of silently adding posts.",
+      ),
+    ],
+    benefits: [
+      "Week-by-week table with assets",
+      "Promotion ratio warning",
+      "Evergreen backups for quiet weeks",
+    ],
+    guide: [
+      "A calendar you can sustain beats an ambitious one",
+      "Most content plans fail on production capacity, not ideas. A useful calendar states the assets each post needs, keeps promotion to a minority of slots, and reuses one strong idea across platforms with native rewrites.",
+      "Be honest about cadence and the assets you already have. Open in your assistant, then read the production reality check before committing — if it says the plan does not fit, believe it.",
+      "Review the pillar balance, replace anything marked [TO CONFIRM] with real dates, and keep the evergreen backups ready for the week something slips.",
+    ],
+  },
+  {
+    slug: "ai-social-bio-prompt",
+    shortName: "AI Social Bio Prompt",
+    tagline:
+      "Write platform-correct bios that fit each character limit and say what you do.",
+    description:
+      "Free AI social bio prompt. Describe what you do, then open LinkedIn, X, Instagram, and more bios in ChatGPT, Claude, Grok, or Perplexity.",
+    keywords:
+      "ai bio generator prompt, linkedin headline chatgpt, instagram bio prompt, x bio prompt",
+    related: [
+      "ai-brand-voice-prompt",
+      "ai-multi-platform-post-prompt",
+      "ai-resume-bullets-prompt",
+      "ai-landing-page-copy-prompt",
+    ],
+    template: `Act as a positioning writer. A good bio says who it helps and how, in the fewest words the platform allows.
+
+Write bios.
+
+Platforms: [PLATFORM]
+Who I am / what I do: [FACTS]
+Who I help: [AUDIENCE]
+Proof I can show: [PROOF]
+What I want people to do next: [CTA]
+Voice: [VOICE]
+Keywords to include naturally: [KEYWORDS]
+${PLATFORM_LIMITS.bios}
+
+Deliver, per platform:
+1. Three bio options, each inside that platform's character limit, with the count shown.
+2. One keyword-aware variant for platforms where search matters (LinkedIn headline, Instagram name field).
+3. A link-in-bio label suggestion, maximum four words.
+4. One line on what each option emphasises, so I can pick deliberately.
+
+Hard rules:
+- No "passionate about", "guru", "ninja", "thought leader", or unverifiable superlatives.
+- Say the actual job and the actual benefit. Vague beats nothing, but specific beats vague.
+- Only use the proof I listed; never invent titles, awards, or client names.
+- Respect every character limit and print the count.`,
+    defaults: {
+      PLATFORM: "LinkedIn, X (Twitter), Instagram",
+      FACTS:
+        "technology executive and builder; ships free browser tools and AI prompt libraries",
+      AUDIENCE: "content teams, educators, and developers who want less busywork",
+      PROOF: "90+ free tools and prompts live; 15+ years building software",
+      CTA: "open the free tools",
+      VOICE: "plain, confident, no hype",
+      KEYWORDS: "AI prompts, free tools, privacy-first",
+    },
+    optional: ["KEYWORDS", "CTA", "VOICE", "PROOF"],
+    howTo: [
+      "Say plainly what you do and who you help.",
+      "List only provable credentials.",
+      "Open in your assistant and compare the options.",
+      "Paste into each platform and check the live character count.",
+    ],
+    faqs: [
+      ...sharedFaqs("social bio prompt"),
+      faq(
+        "Does it know every bio character limit?",
+        "It works from the limits in the prompt and prints counts so you can verify. Platforms adjust these occasionally, so confirm in the app.",
+      ),
+    ],
+    benefits: [
+      "Per-platform limits with counts",
+      "Keyword variant for searchable fields",
+      "Bans guru clichés by default",
+    ],
+    guide: [
+      "A bio is positioning, not poetry",
+      "Each platform gives you a different, tiny budget: a LinkedIn headline, a 160-character X bio, a 150-character Instagram bio. The job is identical everywhere — say who you help and how — but the compression differs, and clichés waste the space you have.",
+      "Give it plain facts and only provable proof. Open in your assistant, compare what each option emphasises, then paste into the app and confirm the live counter agrees.",
+      "Re-check bios after you change roles or offers, keep the link-in-bio label consistent with the destination, and drop any phrase you would not say out loud.",
+    ],
+  },
+  {
+    slug: "ai-community-reply-prompt",
+    shortName: "AI Comment & DM Reply Prompt",
+    tagline:
+      "Reply to comments and DMs in brand voice, including criticism, without escalating.",
+    description:
+      "Free AI community reply prompt. Paste the comment, then open on-voice reply options in ChatGPT, Claude, Grok, or Perplexity.",
+    keywords:
+      "ai comment reply prompt, social media dm reply chatgpt, community management prompt, handle negative comment prompt",
+    related: [
+      "ai-customer-support-prompt",
+      "ai-objection-handling-prompt",
+      "ai-facebook-post-prompt",
+      "ai-brand-voice-prompt",
+    ],
+    template: `Act as a community manager who protects the brand by being useful and calm, never defensive or sarcastic.
+
+Draft replies.
+
+Platform: [PLATFORM]
+Comment or DM received: [COMMENT]
+Sentiment: [SENTIMENT]
+Facts I can state: [FACTS]
+Hard limits I must admit: [CONSTRAINTS]
+Brand voice: [VOICE]
+Escalation path: [ESCALATION]
+
+Deliver:
+1. Three public reply options: short, standard, and warm — each usable as-is.
+2. One private-message version if the issue needs details the public thread should not contain.
+3. A de-escalation note: what to avoid saying here and why.
+4. A decision line: reply publicly, move to DM, or do not respond — with the reason.
+5. If the comment is abusive or bait, recommend the mute/block/report path instead of a reply.
+
+Hard rules:
+- Never argue, mock, or match hostility. No "as I already said".
+- Admit the real limitations I listed; do not promise fixes, refunds, or timelines that are not in the facts above.
+- Keep public replies short; detail belongs in DM or a support link.
+- Do not ask for personal or payment details in a public reply.`,
+    defaults: {
+      PLATFORM: "Instagram comments",
+      COMMENT:
+        "Nice tool but how do I know you're not just collecting all my prompts on your server?",
+      SENTIMENT: "sceptical but reasonable",
+      FACTS:
+        "placeholder editing stays in the browser; opening an assistant sends the filled prompt to that provider; privacy page explains this in detail",
+      CONSTRAINTS: "we cannot control what the AI provider does with the prompt after you open it",
+      VOICE: "calm, specific, non-defensive",
+      ESCALATION: "point to the privacy page and offer to answer follow-ups",
+    },
+    optional: ["VOICE", "ESCALATION"],
+    howTo: [
+      "Paste the comment and note the sentiment.",
+      "List facts you can state and limits you must admit.",
+      "Open in your assistant and pick the right channel.",
+      "Reply from your own account after a quick read-through.",
+    ],
+    faqs: [
+      ...sharedFaqs("community reply prompt"),
+      faq(
+        "Will it tell me not to reply sometimes?",
+        "Yes. For bait or abuse it recommends mute, block, or report instead of engagement, which is usually the right call.",
+      ),
+      faq(
+        "Can it promise a refund or fix?",
+        "No. It can only state the facts and limits you supply, and it is told not to invent timelines or compensation.",
+      ),
+    ],
+    benefits: [
+      "Short, standard, and warm options",
+      "Public versus DM decision",
+      "Mute/block guidance for bait",
+    ],
+    guide: [
+      "Calm and specific beats clever",
+      "Public replies are read by everyone except the person you are answering. Matching hostility costs you the audience, and over-promising a fix costs you later. The useful reply is short, admits real limits, and moves detail out of the thread.",
+      "Paste the comment as received, say what you can state publicly, and be explicit about the limits you must admit. Open in your assistant, then follow the channel recommendation before you reply.",
+      "Read the reply once for tone, remove anything that sounds defensive, and never request personal or payment details in public. For abuse, use the platform tools rather than a response.",
+    ],
+  },
+  {
+    slug: "ai-whatsapp-broadcast-prompt",
+    shortName: "AI WhatsApp Broadcast Prompt",
+    tagline:
+      "Write short WhatsApp Channel or broadcast updates that respect an inbox.",
+    description:
+      "Free AI WhatsApp broadcast prompt. Set the update and audience, then open a concise message in ChatGPT, Claude, Grok, or Perplexity.",
+    keywords:
+      "ai whatsapp broadcast prompt, whatsapp channel update chatgpt, whatsapp business message prompt",
+    related: [
+      "ai-multi-platform-post-prompt",
+      "ai-newsletter-prompt",
+      "ai-customer-support-prompt",
+      "ai-email-draft-prompt",
+    ],
+    template: `Act as a messaging writer who knows a WhatsApp message lands next to messages from family. It must be short, useful, and easy to ignore without annoyance.
+
+Write a WhatsApp update.
+
+Surface: [SURFACE]
+Update: [TOPIC]
+Facts I can state: [FACTS]
+Audience: [AUDIENCE]
+Goal: [POST GOAL]
+Call to action: [CTA]
+Link: [LINK]
+${PLATFORM_LIMITS.whatsapp}
+
+Deliver:
+1. A message under 400 characters: one line of value, one line of detail, one clear action.
+2. A 2-line ultra-short variant for low-interest updates.
+3. An opt-out or mute-friendly closing line where appropriate.
+4. A note on timing: when this should not be sent.
+
+Hard rules:
+- No "Hi dear", no mass-forward tone, no chains, no all-caps urgency.
+- One link maximum. State plainly where it goes.
+- Never imply a personal relationship that does not exist, and never promise anything beyond the facts above.
+- Respect consent: this goes only to people who opted in.`,
+    defaults: {
+      SURFACE: "WhatsApp Channel",
+      TOPIC: "new finance and sales AI prompt pack is live",
+      FACTS: "19 new prompts including budget variance, invoice reminders, and sales outreach; free; no signup",
+      AUDIENCE: "subscribers who opted in for tool updates",
+      "POST GOAL": "clicks from people who handle finance or sales tasks",
+      CTA: "open the finance prompts",
+      LINK: "tools.ibrahimwali.com/category/ai?tag=finance",
+    },
+    optional: ["LINK", "CTA"],
+    howTo: [
+      "Describe the update and who opted in.",
+      "Keep facts short — this is an inbox, not a feed.",
+      "Open in your assistant and choose a length.",
+      "Send only to opted-in recipients.",
+    ],
+    faqs: [
+      ...sharedFaqs("WhatsApp broadcast prompt"),
+      faq(
+        "Is this for unsolicited marketing?",
+        "No. The prompt assumes an opted-in channel or broadcast list and includes mute-friendly closings. Unsolicited messaging breaks platform rules in most regions.",
+      ),
+    ],
+    benefits: [
+      "Under 400 characters by design",
+      "Ultra-short variant included",
+      "Consent and timing reminders",
+    ],
+    guide: [
+      "WhatsApp sits beside messages from family",
+      "That context sets the bar: short, obviously useful, and easy to ignore. Mass-forward tone, stacked links, and false familiarity get you muted immediately, and unsolicited sends breach platform rules in many regions.",
+      "Write for people who actually opted in, keep the facts to a line or two, and include one link at most. Open in your assistant, then pick the shortest version that still does the job.",
+      "Check consent before sending, avoid peak personal hours, and keep an easy mute or opt-out line in regular updates.",
+    ],
+  },
 ];
 
+/** Every prompt gets the shared response controls and quality bar. */
+const COMPOSED_PROMPTS: AiPromptMeta[] = PROMPTS.map((p) => ({
+  ...p,
+  template: composeTemplate(p.template),
+  defaults: {
+    ...Object.fromEntries(GLOBAL_OPTIONAL_KEYS.map((k) => [k, ""])),
+    ...p.defaults,
+  },
+  optional: [...new Set([...GLOBAL_OPTIONAL_KEYS, ...(p.optional || [])])],
+}));
+
 export const AI_PROMPT_BY_SLUG: Record<string, AiPromptMeta> = Object.fromEntries(
-  PROMPTS.map((p) => [p.slug, p]),
+  COMPOSED_PROMPTS.map((p) => [p.slug, p]),
 );
 
 export const AI_PROMPT_NOTES: Record<string, [string, string, string, string]> =
-  Object.fromEntries(PROMPTS.map((p) => [p.slug, p.guide]));
+  Object.fromEntries(COMPOSED_PROMPTS.map((p) => [p.slug, p.guide]));
+
+/** True when the field is removed from the prompt if left blank. */
+export function isOptionalField(slug: string, key: string) {
+  return Boolean(AI_PROMPT_BY_SLUG[slug]?.optional?.includes(key));
+}
+
+export function choicesFor(key: string): string[] | undefined {
+  return PLACEHOLDER_CHOICES[key];
+}
 
 export const AI_PROMPT_TOOLS: ToolDefinition[] = PROMPTS.map((p) => {
   const tags = tagsForPrompt(p.slug);

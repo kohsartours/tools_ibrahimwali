@@ -12,8 +12,12 @@ export type AiPlatform = {
   homeUrl: string;
 };
 
-/** Practical query-string budget for assistant deep links across browsers. */
-export const AI_PROMPT_URL_LIMIT = 1800;
+/**
+ * Practical encoded-query budget for assistant deep links. Kept under the
+ * ~8 KB request-line limit most providers enforce; longer prompts fall back to
+ * copy-and-open.
+ */
+export const AI_PROMPT_URL_LIMIT = 6000;
 
 export function encodePromptQuery(prompt: string) {
   return encodeURIComponent(prompt);

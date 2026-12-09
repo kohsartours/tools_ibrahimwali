@@ -15,7 +15,7 @@
     <a href="https://ibrahimwali.com">Meet the developer</a>
   </p>
 
-  <p><strong>90+ tools · AI prompts · Practical guides · No signup · Local processing</strong></p>
+  <p><strong>125+ tools · 98 AI prompts · Practical guides · No signup · Local processing</strong></p>
 </div>
 
 ![Ibrahim Tools — Less busywork. More building. Free tools for images, text, code, and SEO.](public/og-image.png)
@@ -34,7 +34,8 @@ This is an independently deployable React and TypeScript project. It includes it
 - **Keep useful tools close.** Favorites, recent tools, and your theme preference are saved in your browser.
 - **Choose a comfortable workspace.** Light and dark themes, responsive layouts, keyboard focus indicators, and reduced-motion support are included.
 - **Ask for context.** The floating **Ask AI** menu prepares a question about the public page for your chosen assistant.
-- **Launch better prompts.** AI Prompt tools let you edit `[placeholders]` locally, then open the filled prompt in ChatGPT, Claude, Grok, Perplexity, Gemini, Copilot, and more.
+- **Launch better prompts.** AI Prompt tools let you edit `[placeholders]` locally, then open the filled prompt in ChatGPT, Claude, Grok, Perplexity, Gemini, Copilot, and more. Optional response controls are stripped from the prompt when you leave them blank: cap the word count, set the depth and reading level, or return the whole answer in any of 90 languages.
+- **Post natively on every platform.** Social prompts carry each platform's real constraints — LinkedIn's 210-character preview cut, X's 280-character posts, Instagram's 125-character caption cut, Pinterest keyword search, Reddit's promotion rules — instead of one caption reused everywhere.
 - **Skip the overhead.** No account, advertising scripts, Supabase dependency, or paid AI API is required. Analytics is optional and consent-based.
 
 ## Tool directory

@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Copy, Info, RotateCcw, Sparkles } from "lucide-react";
 import {
+  choicesFor,
   extractPlaceholders,
   fillPromptTemplate,
   getAiPrompt,
@@ -80,14 +81,91 @@ function FieldInfo({ tip, label }: { tip: string; label: string }) {
   );
 }
 
+function PromptField({
+  slug,
+  fieldKey,
+  tip,
+  value,
+  optional,
+  onChange,
+}: {
+  slug: string;
+  fieldKey: string;
+  tip: string;
+  value: string;
+  optional: boolean;
+  onChange: (value: string) => void;
+}) {
+  const fieldId = `ph-${slug}-${fieldKey.replace(/\s+/g, "-").toLowerCase()}`;
+  const choices = choicesFor(fieldKey);
+  const choicePlaceholder = optional
+    ? `Leave blank to omit — or pick one of ${choices?.length} options`
+    : `Type, or pick one of ${choices?.length} options`;
+  return (
+    <div className="field">
+      <div className="field-label-row">
+        <label htmlFor={fieldId}>{fieldKey}</label>
+        {optional && <span className="field-optional">optional</span>}
+        <FieldInfo tip={tip} label={fieldKey} />
+      </div>
+      {choices ? (
+        <input
+          id={fieldId}
+          type="text"
+          list={`${fieldId}-choices`}
+          placeholder={choicePlaceholder}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      ) : LONG_FIELDS.has(fieldKey) ? (
+        <textarea
+          id={fieldId}
+          rows={
+            fieldKey === "CODE" || fieldKey === "DRAFT" || fieldKey === "SOURCE"
+              ? 8
+              : 5
+          }
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          spellCheck
+        />
+      ) : (
+        <input
+          id={fieldId}
+          type="text"
+          placeholder={optional ? "Leave blank to omit from prompt" : ""}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          spellCheck
+        />
+      )}
+      {choices && (
+        <datalist id={`${fieldId}-choices`}>
+          {choices.map((choice) => (
+            <option key={choice} value={choice} />
+          ))}
+        </datalist>
+      )}
+    </div>
+  );
+}
+
 export default function AiPromptTool({ slug }: { slug: string }) {
   const meta = getAiPrompt(slug);
   const template = meta?.template ?? "";
   const defaults = meta?.defaults ?? {};
+  const optionalKeys = meta?.optional ?? [];
   const placeholders = useMemo(
     () => extractPlaceholders(template),
     [template],
   );
+  const groups = useMemo(() => {
+    const optional = new Set(optionalKeys);
+    return {
+      required: placeholders.filter((k) => !optional.has(k)),
+      optional: placeholders.filter((k) => optional.has(k)),
+    };
+  }, [placeholders, optionalKeys]);
   const [values, setValues] = useState<Record<string, string>>(() => ({
     ...defaults,
   }));
@@ -102,7 +180,7 @@ export default function AiPromptTool({ slug }: { slug: string }) {
     );
   }
 
-  const filled = fillPromptTemplate(meta.template, values);
+  const filled = fillPromptTemplate(meta.template, values, optionalKeys);
   const longPrompt = !promptFitsInUrl(filled);
 
   const setValue = (key: string, value: string) => {
@@ -143,42 +221,44 @@ export default function AiPromptTool({ slug }: { slug: string }) {
         <p className="helper">
           Fields are prefilled with example content so you can see what good
           input looks like. Hover or tap the <Info size={12} aria-hidden /> icon
-          for guidance, then replace the examples with your facts. Empty fields
-          stay as brackets. Nothing is uploaded to Ibrahim Tools.
+          for guidance, then replace the examples with your facts. Empty
+          required fields stay as brackets; empty optional controls are dropped
+          from the prompt entirely. Nothing is uploaded to Ibrahim Tools.
         </p>
-        {placeholders.map((key) => {
-          const tip = placeholderHint(key, meta.defaults[key]);
-          const fieldId = `ph-${slug}-${key.replace(/\s+/g, "-").toLowerCase()}`;
-          return (
-            <div className="field" key={key}>
-              <div className="field-label-row">
-                <label htmlFor={fieldId}>{key}</label>
-                <FieldInfo tip={tip} label={key} />
-              </div>
-              {LONG_FIELDS.has(key) ? (
-                <textarea
-                  id={fieldId}
-                  rows={
-                    key === "CODE" || key === "DRAFT" || key === "SOURCE"
-                      ? 8
-                      : 5
-                  }
-                  value={values[key] ?? ""}
-                  onChange={(e) => setValue(key, e.target.value)}
-                  spellCheck
-                />
-              ) : (
-                <input
-                  id={fieldId}
-                  type="text"
-                  value={values[key] ?? ""}
-                  onChange={(e) => setValue(key, e.target.value)}
-                  spellCheck
-                />
-              )}
-            </div>
-          );
-        })}
+        {groups.required.map((key) => (
+          <PromptField
+            key={key}
+            slug={slug}
+            fieldKey={key}
+            tip={placeholderHint(key, meta.defaults[key])}
+            value={values[key] ?? ""}
+            optional={false}
+            onChange={(v) => setValue(key, v)}
+          />
+        ))}
+
+        {groups.optional.length > 0 && (
+          <div className="field-group-optional">
+            <h3>Optional controls</h3>
+            <p className="helper">
+              Leave any of these blank and the whole instruction is removed from
+              the prompt — the assistant never sees an empty rule. Set a word
+              limit to cap the response length, or pick an output language to
+              get the whole answer in one of 90 languages.
+            </p>
+            {groups.optional.map((key) => (
+              <PromptField
+                key={key}
+                slug={slug}
+                fieldKey={key}
+                tip={placeholderHint(key, meta.defaults[key])}
+                value={values[key] ?? ""}
+                optional
+                onChange={(v) => setValue(key, v)}
+              />
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="result-box ai-prompt-result">

@@ -1390,6 +1390,28 @@ img {
 .field-info:focus-within .field-info-tip {
   display: block;
 }
+.field-optional {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--paper);
+}
+.field-group-optional {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--line);
+}
+.field-group-optional h3 {
+  font-size: 14px;
+  margin: 0 0 6px;
+}
+.field-group-optional .helper {
+  margin-bottom: 14px;
+}
 .ai-prompt-preview {
   width: 100%;
   min-height: 280px;

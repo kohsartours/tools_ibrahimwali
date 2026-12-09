@@ -1,14 +1,14 @@
 import { TOOLS, TOOL_CATEGORIES } from "./tools";
 import { GUIDES } from "./guides";
 import { AI_PROMPT_TOOLS } from "./ai-prompts";
-export const CONTENT_DATE = "2026-12-08";
+export const CONTENT_DATE = "2026-12-09";
 const toolCount = TOOLS.length;
 const aiCount = AI_PROMPT_TOOLS.length;
 export const PAGES = [
   {
     path: "/",
     title: "Free Browser Tools & AI Prompts | Ibrahim Tools",
-    description: `${toolCount} free tools including ${aiCount} AI prompts for images, writing, data, teaching, and SEO. Edit placeholders locally, then open ChatGPT, Claude, Grok, or Perplexity.`,
+    description: `${toolCount} free tools including ${aiCount} AI prompts for images, writing, social posts, finance, data, teaching, and SEO. Edit placeholders locally, then open ChatGPT, Claude, Grok, or Perplexity.`,
   },
   {
     path: "/search",
