@@ -1,11 +1,21 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, Copy, Info, RotateCcw, Sparkles } from "lucide-react";
 import {
-  choicesFor,
+  ArrowUpRight,
+  Check,
+  Copy,
+  Info,
+  Plus,
+  RotateCcw,
+  Sparkles,
+  X,
+} from "lucide-react";
+import {
   extractPlaceholders,
+  fieldSpec,
   fillPromptTemplate,
   getAiPrompt,
   placeholderHint,
+  splitList,
 } from "../../data/ai-prompts";
 import {
   AI_PLATFORMS,
@@ -81,6 +91,124 @@ function FieldInfo({ tip, label }: { tip: string; label: string }) {
   );
 }
 
+/** Accepts a new value or an updater, like React's own setState. */
+type FieldUpdate = (next: string | ((current: string) => string)) => void;
+
+/** Loose match so "Twitter" and "X (Twitter)" count as the same selection. */
+const sameOption = (a: string, b: string) =>
+  a.toLowerCase().replace(/[()\s]+/g, "") ===
+  b.toLowerCase().replace(/[()\s]+/g, "");
+
+/**
+ * Chip multi-select stored as a comma-joined string, so the prompt engine and
+ * every existing default value keep working unchanged.
+ */
+function MultiSelect({
+  fieldId,
+  value,
+  options,
+  allowCustom,
+  onChange,
+}: {
+  fieldId: string;
+  value: string;
+  options: string[];
+  allowCustom: boolean;
+  onChange: FieldUpdate;
+}) {
+  const [draft, setDraft] = useState("");
+  const selected = splitList(value);
+  const isOn = (option: string) => selected.some((s) => sameOption(s, option));
+  const isListed = (entry: string) => options.some((o) => sameOption(o, entry));
+
+  // Updates read the latest stored value, so fast consecutive taps all land.
+  // Entries are rebuilt in list order so the prompt reads the same either way.
+  const commit = (next: (current: string[]) => string[]) =>
+    onChange((stored) => {
+      const list = next(splitList(stored));
+      const picked = (entry: string) => list.some((n) => sameOption(n, entry));
+      return [
+        ...options.filter(picked),
+        ...list.filter((n) => !isListed(n)),
+      ].join(", ");
+    });
+
+  const toggle = (option: string) =>
+    commit((current) =>
+      current.some((s) => sameOption(s, option))
+        ? current.filter((s) => !sameOption(s, option))
+        : [...current, option],
+    );
+
+  const addCustom = () => {
+    const entry = draft.trim();
+    setDraft("");
+    if (!entry) return;
+    commit((current) =>
+      current.some((s) => sameOption(s, entry)) ? current : [...current, entry],
+    );
+  };
+
+  const custom = selected.filter((s) => !isListed(s));
+
+  return (
+    <div className="field-multiselect">
+      <div className="field-chips" role="group" aria-labelledby={`${fieldId}-label`}>
+        {options.map((option) => (
+          <button
+            key={option}
+            type="button"
+            className={`chip-toggle${isOn(option) ? " is-on" : ""}`}
+            aria-pressed={isOn(option)}
+            onClick={() => toggle(option)}
+          >
+            {isOn(option) && <Check size={13} aria-hidden />}
+            {option}
+          </button>
+        ))}
+        {custom.map((entry) => (
+          <button
+            key={entry}
+            type="button"
+            className="chip-toggle is-on is-custom"
+            aria-pressed
+            onClick={() => toggle(entry)}
+          >
+            {entry}
+            <X size={13} aria-hidden />
+          </button>
+        ))}
+      </div>
+      {allowCustom && (
+        <div className="field-chip-add">
+          <input
+            id={fieldId}
+            type="text"
+            placeholder="Add another, e.g. Discord"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                addCustom();
+              }
+            }}
+          />
+          <button type="button" className="text-button" onClick={addCustom}>
+            <Plus size={14} aria-hidden />
+            Add
+          </button>
+        </div>
+      )}
+      <p className="helper">
+        {selected.length === 0
+          ? "Nothing selected yet — pick at least one."
+          : `${selected.length} selected: ${selected.join(", ")}`}
+      </p>
+    </div>
+  );
+}
+
 function PromptField({
   slug,
   fieldKey,
@@ -94,30 +222,63 @@ function PromptField({
   tip: string;
   value: string;
   optional: boolean;
-  onChange: (value: string) => void;
+  onChange: FieldUpdate;
 }) {
   const fieldId = `ph-${slug}-${fieldKey.replace(/\s+/g, "-").toLowerCase()}`;
-  const choices = choicesFor(fieldKey);
-  const choicePlaceholder = optional
-    ? `Leave blank to omit — or pick one of ${choices?.length} options`
-    : `Type, or pick one of ${choices?.length} options`;
+  const spec = fieldSpec(fieldKey, slug);
+  const choices = spec.options;
+  const kind =
+    spec.kind === "text" && LONG_FIELDS.has(fieldKey) ? "textarea" : spec.kind;
   return (
     <div className="field">
       <div className="field-label-row">
-        <label htmlFor={fieldId}>{fieldKey}</label>
+        <label id={`${fieldId}-label`} htmlFor={fieldId}>
+          {fieldKey}
+        </label>
         {optional && <span className="field-optional">optional</span>}
+        {kind === "multiselect" && (
+          <span className="field-optional">choose any</span>
+        )}
         <FieldInfo tip={tip} label={fieldKey} />
       </div>
-      {choices ? (
+      {kind === "multiselect" && choices ? (
+        <MultiSelect
+          fieldId={fieldId}
+          value={value}
+          options={choices}
+          allowCustom={spec.allowCustom !== false}
+          onChange={onChange}
+        />
+      ) : kind === "select" && choices ? (
+        <select
+          id={fieldId}
+          className="field-select"
+          value={choices.some((c) => c === value) ? value : ""}
+          onChange={(e) => onChange(e.target.value)}
+        >
+          <option value="">
+            {optional ? "Not set — omitted from prompt" : "Choose one…"}
+          </option>
+          {choices.map((choice) => (
+            <option key={choice} value={choice}>
+              {choice}
+            </option>
+          ))}
+        </select>
+      ) : kind === "combobox" && choices ? (
         <input
           id={fieldId}
           type="text"
           list={`${fieldId}-choices`}
-          placeholder={choicePlaceholder}
+          placeholder={
+            optional
+              ? `Leave blank to omit — or pick one of ${choices.length} options`
+              : `Type, or pick one of ${choices.length} options`
+          }
           value={value}
           onChange={(e) => onChange(e.target.value)}
         />
-      ) : LONG_FIELDS.has(fieldKey) ? (
+      ) : kind === "textarea" ? (
         <textarea
           id={fieldId}
           rows={
@@ -139,7 +300,7 @@ function PromptField({
           spellCheck
         />
       )}
-      {choices && (
+      {kind === "combobox" && choices && (
         <datalist id={`${fieldId}-choices`}>
           {choices.map((choice) => (
             <option key={choice} value={choice} />
@@ -154,7 +315,7 @@ export default function AiPromptTool({ slug }: { slug: string }) {
   const meta = getAiPrompt(slug);
   const template = meta?.template ?? "";
   const defaults = meta?.defaults ?? {};
-  const optionalKeys = meta?.optional ?? [];
+  const optionalKeys = useMemo(() => meta?.optional ?? [], [meta]);
   const placeholders = useMemo(
     () => extractPlaceholders(template),
     [template],
@@ -182,9 +343,16 @@ export default function AiPromptTool({ slug }: { slug: string }) {
 
   const filled = fillPromptTemplate(meta.template, values, optionalKeys);
   const longPrompt = !promptFitsInUrl(filled);
+  const missing = groups.required.filter((key) => !(values[key] ?? "").trim());
 
-  const setValue = (key: string, value: string) => {
-    setValues((prev) => ({ ...prev, [key]: value }));
+  const setValue: (key: string, ...args: Parameters<FieldUpdate>) => void = (
+    key,
+    next,
+  ) => {
+    setValues((prev) => ({
+      ...prev,
+      [key]: typeof next === "function" ? next(prev[key] ?? "") : next,
+    }));
     setStatus("");
   };
 
@@ -225,6 +393,12 @@ export default function AiPromptTool({ slug }: { slug: string }) {
           required fields stay as brackets; empty optional controls are dropped
           from the prompt entirely. Nothing is uploaded to Ibrahim Tools.
         </p>
+        {missing.length > 0 && (
+          <p className="field-warning" role="status">
+            Still bracketed in the prompt: {missing.join(", ")}. The assistant
+            will ask about these or guess, so fill them before you open it.
+          </p>
+        )}
         {groups.required.map((key) => (
           <PromptField
             key={key}

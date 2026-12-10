@@ -212,6 +212,9 @@ const PROMPT_TAGS: Record<string, AiAudienceTag[]> = {
   "ai-whatsapp-broadcast-prompt": ["social", "marketing", "support", "sales"],
 };
 
+/** "answer" caps the whole reply; "each" caps every deliverable separately. */
+export type WordLimitScope = "answer" | "each";
+
 export type AiPromptMeta = {
   slug: string;
   shortName: string;
@@ -223,6 +226,13 @@ export type AiPromptMeta = {
   defaults: Record<string, string>;
   /** Fields that are removed from the prompt when left blank. */
   optional?: string[];
+  /**
+   * Whether an optional word limit caps the whole answer or each deliverable.
+   * Prompts that return several posts use "each" so a cap does not starve them.
+   */
+  wordLimitScope?: WordLimitScope;
+  /** Per-prompt control type. Overrides the shared field registry. */
+  fields?: Record<string, FieldSpec>;
   howTo: string[];
   faqs: ToolFaq[];
   benefits: string[];
@@ -367,7 +377,8 @@ const PLACEHOLDER_HINTS: Record<string, string> = {
   PEOPLE: "Hosts and guests for the episode.",
   PERIOD: "Reporting or review period, e.g. Q4 2026 or H2 2026.",
   PERSONA: "User persona for the story (role + context).",
-  PLATFORM: "Social, ad, or UI surface (LinkedIn, workspace, Google Ads).",
+  PLATFORM:
+    "The platform this is for. Pick every one that applies — instructions are kept only for the ones you select, and you can add one that is not listed.",
   PLOS: "Program learning outcomes, if your institution uses them.",
   POINTS: "Key talking points to cover, kept short.",
   POLICY: "Policy limits you can enforce (expenses, support, privacy).",
@@ -438,7 +449,8 @@ const PLACEHOLDER_HINTS: Record<string, string> = {
   "WEEK COUNT": "Number of weeks in the course plan.",
   WHY: "Why this company or opportunity, using real facts.",
   // Response controls — optional on every prompt.
-  "WORD LIMIT": "Optional. Maximum words in the answer. Leave blank and no length limit is sent at all.",
+  "WORD LIMIT":
+    "Optional. Caps length. When a prompt returns several posts or items, the cap applies to each one, not the whole answer. Leave blank and no length limit is sent at all.",
   "DETAIL LEVEL": "Optional. How deep the answer should go. Leave blank to let the assistant decide.",
   "OUTPUT LANGUAGE": "Optional. Pick from 90 languages or type your own (including a dialect or mix like “Roman Urdu”). The answer comes back in that language's own script and idiom. Leave blank to answer in the prompt's language.",
   "READING LEVEL": "Optional. Vocabulary and sentence complexity for the reader. Leave blank to skip.",
@@ -446,9 +458,11 @@ const PLACEHOLDER_HINTS: Record<string, string> = {
   "POST GOAL": "What this post should achieve: saves, replies, qualified clicks, signups — pick one.",
   POV: "Your actual opinion or angle. This is what makes the post yours instead of generic.",
   "EMOJI RULE": "Optional. How many emoji and where. Leave blank to send no emoji instruction.",
-  LINK: "Optional. The URL to include. Leave blank and the link line is removed from the prompt.",
+  LINK: "The exact URL to include. If the field is marked optional, leave it blank and every link instruction is removed. Otherwise the prompt tells the model where that URL must appear so it is not dropped.",
   VISUAL: "Describe what is genuinely in your image or video so captions and alt text stay honest.",
   SURFACE: "Where it posts: business Page, Group, Channel, or broadcast list.",
+  "UI SURFACE":
+    "The product screen or flow the copy lives in, e.g. onboarding, settings, checkout.",
   "HOOK STYLE": "Optional. Hook angle to lead with: problem callout, result first, or mild contrarian.",
   KEYWORDS: "Optional. Supporting keywords to work in naturally — never as a comma dump.",
   SUBREDDIT: "The exact subreddit, e.g. r/productivity. Style and rules differ sharply between them.",
@@ -592,53 +606,141 @@ export const LANGUAGE_CHOICES = [
   "Zulu",
 ];
 
-/** Preset choices for select-style fields. */
-export const PLACEHOLDER_CHOICES: Record<string, string[]> = {
-  "WORD LIMIT": [
-    "50",
-    "100",
-    "150",
-    "200",
-    "300",
-    "500",
-    "800",
-    "1200",
-    "2000",
-  ],
-  "DETAIL LEVEL": [
-    "Brief — essentials only",
-    "Standard — balanced detail",
-    "Deep dive — thorough with reasoning summary",
-  ],
-  "READING LEVEL": [
-    "Plain language (grade 8)",
-    "Professional (grade 10–12)",
-    "Expert / technical",
-  ],
-  "OUTPUT LANGUAGE": LANGUAGE_CHOICES,
-  "TARGET LANG": LANGUAGE_CHOICES,
-  "SOURCE LANG": ["Auto-detect from the text", ...LANGUAGE_CHOICES],
-  PLATFORM: [
-    "LinkedIn",
-    "X (Twitter)",
-    "Instagram",
-    "Facebook",
-    "TikTok",
-    "YouTube",
-    "Threads",
-    "Reddit",
-    "Pinterest",
-    "WhatsApp Channel",
-  ],
+/** Platforms offered wherever a prompt asks which feeds to write for. */
+export const SOCIAL_PLATFORMS = [
+  "LinkedIn",
+  "X (Twitter)",
+  "Instagram",
+  "Facebook",
+  "TikTok",
+  "YouTube",
+  "Threads",
+  "Reddit",
+  "Pinterest",
+  "WhatsApp Channel",
+];
+
+/** How a placeholder is edited in the form. */
+export type FieldKind = "text" | "textarea" | "select" | "multiselect" | "combobox";
+
+export type FieldSpec = {
+  kind: FieldKind;
+  options?: string[];
+  /** Multiselect only: let the user add platforms/values not in the list. */
+  allowCustom?: boolean;
+};
+
+/**
+ * Input type per placeholder. Anything not listed falls back to a text input,
+ * or a textarea when the key is in LONG_FIELDS on the client.
+ */
+export const FIELD_SPECS: Record<string, FieldSpec> = {
+  PLATFORM: {
+    kind: "multiselect",
+    options: SOCIAL_PLATFORMS,
+    allowCustom: true,
+  },
+  "WORD LIMIT": {
+    kind: "combobox",
+    options: ["50", "100", "150", "200", "300", "500", "800", "1200", "2000"],
+  },
+  "DETAIL LEVEL": {
+    kind: "select",
+    options: [
+      "Brief — essentials only",
+      "Standard — balanced detail",
+      "Deep dive — thorough with reasoning summary",
+    ],
+  },
+  "READING LEVEL": {
+    kind: "select",
+    options: [
+      "Plain language (grade 8)",
+      "Professional (grade 10–12)",
+      "Expert / technical",
+    ],
+  },
+  "OUTPUT LANGUAGE": { kind: "combobox", options: LANGUAGE_CHOICES },
+  "TARGET LANG": { kind: "combobox", options: LANGUAGE_CHOICES },
+  "SOURCE LANG": {
+    kind: "combobox",
+    options: ["Auto-detect from the text", ...LANGUAGE_CHOICES],
+  },
+  SURFACE: {
+    kind: "combobox",
+    options: [
+      "business Page",
+      "Group",
+      "Event",
+      "WhatsApp Channel",
+      "broadcast list",
+    ],
+  },
+  "HOOK STYLE": {
+    kind: "combobox",
+    options: [
+      "problem callout",
+      "result first",
+      "mild contrarian",
+      "short story open",
+      "question open",
+    ],
+  },
+  SENTIMENT: {
+    kind: "combobox",
+    options: [
+      "curious",
+      "sceptical but reasonable",
+      "frustrated",
+      "angry",
+      "abusive or bait",
+      "positive",
+    ],
+  },
+  "HASHTAG RULE": {
+    kind: "combobox",
+    options: [
+      "platform-appropriate only: 3–5 on LinkedIn and Instagram, none on X",
+      "3 relevant hashtags, no generic tags",
+      "none at all",
+      "branded tag plus 2 niche tags",
+    ],
+  },
+  "EMOJI RULE": {
+    kind: "combobox",
+    options: [
+      "none",
+      "one at most",
+      "sparingly, only to separate sections",
+      "friendly, 2–3 maximum",
+    ],
+  },
+  TONE: {
+    kind: "combobox",
+    options: [
+      "plain and direct",
+      "warm and practical",
+      "formal and precise",
+      "confident, no hype",
+      "friendly and conversational",
+    ],
+  },
 };
 
 /** Wraps a region that is removed entirely when none of its options are set. */
 const BLOCK_START = "<!--optional-->";
 const BLOCK_END = "<!--/optional-->";
+/** `<!--when:KEY=Value-->` keeps a region only when that field selects Value. */
+const WHEN_START = /^<!--when:([A-Z0-9][A-Z0-9_ /-]{0,60})=(.+?)-->$/;
+const WHEN_END = "<!--/when-->";
 
-const RESPONSE_CONTROLS = `${BLOCK_START}
+const RESPONSE_CONTROLS = (scope: WordLimitScope) => `${BLOCK_START}
 Response controls — these are hard requirements, not suggestions:
-Hard word limit: [WORD LIMIT] words. Do not exceed it; cut detail rather than running long.
+${
+  scope === "each"
+    ? "Hard word limit: [WORD LIMIT] words per deliverable — each platform or item counts separately, and headings, counts, and the closing lines are excluded. Cut detail rather than running long, and never drop a requested section to save words."
+    : "Hard word limit: [WORD LIMIT] words. Do not exceed it; cut detail rather than running long."
+}
 Depth: [DETAIL LEVEL]
 Write the entire answer in [OUTPUT LANGUAGE], using that language's own script, idiom, and punctuation — not a literal translation of English phrasing. Keep proper nouns, brand names, and code unchanged.
 Reading level: [READING LEVEL]
@@ -654,8 +756,38 @@ const QUALITY_BAR = `Operating rules:
 - End with two short lines: "Assumptions:" and "Not verified:".`;
 
 /** Compose the full prompt sent to an assistant: brief + controls + quality bar. */
-export function composeTemplate(base: string) {
-  return `${base.trim()}\n\n${RESPONSE_CONTROLS}\n\n${QUALITY_BAR}\n`;
+export function composeTemplate(
+  base: string,
+  scope: WordLimitScope = "answer",
+) {
+  return `${base.trim()}\n\n${RESPONSE_CONTROLS(scope)}\n\n${QUALITY_BAR}\n`;
+}
+
+/** Split a comma/semicolon/newline separated field into trimmed values. */
+export function splitList(value: string | undefined): string[] {
+  return (value || "")
+    .split(/[,;\n|]/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+const normalizeOption = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[()]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+/** True when a multi-value field has selected `option` (tolerant matching). */
+export function listIncludes(value: string | undefined, option: string) {
+  const want = normalizeOption(option);
+  const wantWords = want.split(" ").filter((w) => w.length > 2);
+  return splitList(value).some((raw) => {
+    const got = normalizeOption(raw);
+    if (got === want || got.includes(want) || want.includes(got)) return true;
+    const gotWords = got.split(" ");
+    return wantWords.some((w) => gotWords.includes(w));
+  });
 }
 
 /** Extract unique [PLACEHOLDER] keys in document order. */
@@ -682,11 +814,23 @@ function substitute(line: string, values: Record<string, string>) {
   });
 }
 
+type Frame = {
+  kind: "optional" | "when";
+  lines: string[];
+  /** Optional blocks survive only if a placeholder inside them was filled. */
+  filled: number;
+  /** When blocks survive only if their condition matched. */
+  keep: boolean;
+};
+
 /**
  * Replace editable [KEY] tokens.
- * A line is dropped when one of its optional placeholders is blank, and an
- * optional block is dropped entirely when none of its options were filled, so
- * unused controls (like a word limit) never reach the assistant.
+ *
+ * Three removal rules keep the prompt free of noise:
+ * - a line is dropped when one of its optional placeholders is blank;
+ * - an `<!--optional-->` block is dropped when none of its options were filled;
+ * - a `<!--when:KEY=Value-->` block is dropped unless KEY selects Value, so a
+ *   prompt only carries briefs for the platforms actually chosen.
  */
 export function fillPromptTemplate(
   template: string,
@@ -701,30 +845,59 @@ export function fillPromptTemplate(
     );
 
   const out: string[] = [];
-  let block: string[] | null = null;
-  let blockKept = 0;
+  const stack: Frame[] = [];
+  const top = () => stack[stack.length - 1];
+
+  const emit = (line: string, hasPlaceholder: boolean) => {
+    const frame = top();
+    if (!frame) {
+      out.push(line);
+      return;
+    }
+    frame.lines.push(line);
+    if (hasPlaceholder) frame.filled++;
+  };
 
   for (const line of template.split("\n")) {
-    if (line.trim() === BLOCK_START) {
-      block = [];
-      blockKept = 0;
+    const trimmed = line.trim();
+
+    if (trimmed === BLOCK_START) {
+      stack.push({ kind: "optional", lines: [], filled: 0, keep: true });
       continue;
     }
-    if (line.trim() === BLOCK_END) {
-      if (block && blockKept > 0) out.push(...block);
-      block = null;
+
+    const whenMatch = trimmed.match(WHEN_START);
+    if (whenMatch) {
+      const [, key, option] = whenMatch;
+      // An unfilled controlling field keeps every branch, so the prompt still
+      // makes sense before the user picks anything.
+      const keep = isBlank(values[key])
+        ? true
+        : listIncludes(values[key], option);
+      stack.push({ kind: "when", lines: [], filled: 0, keep });
       continue;
     }
+
+    if (trimmed === BLOCK_END || trimmed === WHEN_END) {
+      const frame = stack.pop();
+      if (!frame) continue;
+      const survives =
+        frame.kind === "optional" ? frame.filled > 0 : frame.keep;
+      if (!survives) continue;
+      const parent = top();
+      if (parent) {
+        parent.lines.push(...frame.lines);
+        parent.filled += frame.filled;
+      } else {
+        out.push(...frame.lines);
+      }
+      continue;
+    }
+
     const hasPlaceholder = PLACEHOLDER_PATTERN.test(line);
     PLACEHOLDER_PATTERN.lastIndex = 0;
     if (!lineSurvives(line)) continue;
-    const rendered = substitute(line, values);
-    if (block) {
-      block.push(rendered);
-      if (hasPlaceholder) blockKept++;
-    } else {
-      out.push(rendered);
-    }
+    emit(substitute(line, values), hasPlaceholder);
   }
 
   return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
@@ -761,7 +934,7 @@ const PLATFORM_LIMITS = {
   linkedin: `LinkedIn brief: 3,000-character maximum, but only ~210 characters show before "see more" — the hook must work alone. Best-performing length is usually 900–1,600 characters. Short lines with white space; no walls of text. 3–5 specific hashtags at the end. Outbound links suppress reach, so put links in the first comment. Professional but human; no engagement bait.`,
   x: `X (Twitter) brief: 280 characters per post on the free tier. Threads work best at 5–9 posts, where post 1 must stand alone and every later post carries one idea. 0–2 hashtags maximum — most strong accounts use none. Links reduce reach in the hook post, so put them in a reply. No thread-bait phrasing.`,
   instagram: `Instagram brief: caption maximum 2,200 characters, but only ~125 characters show before "more" — the first line is the whole pitch. Saves and shares matter more than likes. 3–5 hashtags in the caption and the rest in the first comment, maximum ~12 that are genuinely relevant. Always supply alt text under 125 characters. Carousels allow up to 20 slides; Reels favour 15–60 seconds.`,
-  facebook: `Facebook brief: technically 63,206 characters, but short posts of roughly 40–80 characters of body copy usually get the most engagement. Plain language for a broad, mixed audience. Hashtags add little. Shared links need a preview headline that makes sense alone. Group posts must be helpful first with promotion minimal or absent.`,
+  facebook: `Facebook brief: the hard cap is 63,206 characters. Short posts of 40–80 characters win for consumer, local, and community topics — but that is a ceiling for casual audiences, not a target for every post. A professional, financial, or technical audience needs context: write 600–1,200 characters across 3–5 short paragraphs and never reduce the post to a single line for them. Plain language, no jargon walls. Hashtags add little (0–2). Links are not penalised here, so the URL goes in the body, and a shared link needs a preview headline that stands alone. In Groups, contribute first and keep promotion minimal.`,
   tiktok: `TikTok brief: caption up to 2,200 characters but practical captions stay under 150. The hook must land within the first 1–2 seconds, visually and verbally. On-screen text under 8 words per card, kept clear of UI safe zones at the edges. 2–4 discovery-relevant hashtags. Native, casual delivery — ad voice is penalised by viewers. No earnings, health, or results claims.`,
   youtube: `YouTube brief: title limit 100 characters but keep under 60 so it is not truncated. Only the first ~150 characters of the description show before "show more". Descriptions allow 5,000 characters. Chapters need a 0:00 first entry and real timestamps. 8–12 tags, specific before generic. Thumbnail text works best at 3–4 words. Titles must match what the video delivers.`,
   threads: `Threads brief: 500 characters per post. Conversational first-person writing outperforms broadcast copy, and replies drive most reach. At most one hashtag — hashtag stacking looks out of place here. Do not repost X copy verbatim; the feed is slower and chattier.`,
@@ -769,22 +942,112 @@ const PLATFORM_LIMITS = {
   pinterest: `Pinterest brief: it behaves like a visual search engine. Pin title limit 100 characters but only ~40 show, so front-load the primary keyword. Description limit 500 characters, written as natural sentences with supporting keywords and no stuffing. Hashtags are mostly ineffective here. Vertical 2:3 images with 3–5 words of text overlay. Pin, description, and landing page must match.`,
   whatsapp: `WhatsApp brief: messages arrive beside personal chats, so stay under about 400 characters with one clear action. One link maximum, and say where it goes. No mass-forward tone, no all-caps urgency, no false familiarity. Send only to people who opted in, and keep muting or opting out easy.`,
   shortVideo: `Vertical video brief: 9:16 framing, 15–60 seconds. The first 2 seconds decide retention, so open on the value with no introduction. Budget roughly 2.5 spoken words per second. On-screen text under 8 words per card and clear of UI safe zones. End with a payoff or a loop rather than a sign-off.`,
-  carousel: `Carousel brief: LinkedIn documents work best at 8–12 slides in 4:5 or 1:1; Instagram allows up to 20 slides at 4:5. Each slide gets one idea, a headline of 8 words or fewer that is readable at thumbnail size, and a supporting line under 20 words. Slide 1 must promise a specific outcome; the final slide carries the CTA.`,
-  hashtags: `Hashtag conventions: Instagram and TikTok reward a small set of relevant, mixed-size tags; LinkedIn works best with 3–5; X usually works best with 0–2; Threads with none or one; Facebook gains little; Pinterest uses keywords in the title and description instead of hashtags. Tag sizes shift constantly, so treat all size estimates as approximate and verify in-app.`,
-  /** One line per platform, used where several briefs must fit one prompt. */
-  compact: `LinkedIn: 3,000-char max but only ~210 chars show before "see more"; best 900–1,600; short lines; 3–5 hashtags; links in the first comment.
-X: 280 chars per post; threads 5–9 posts; post 1 must stand alone; 0–2 hashtags; put links in a reply.
-Instagram: caption 2,200 max with ~125 visible; saves beat likes; 3–5 hashtags in caption and the rest in the first comment; always add alt text.
-Facebook: short wins (~40–80 chars of body); plain language; hashtags add little; shared links need their own preview headline; in Groups, help first.
-TikTok: hook inside 1–2 seconds; caption under 150 chars; on-screen text ≤8 words; 2–4 hashtags; native voice, never ad voice; no claims.
-YouTube: title under 60 chars; only the first ~150 chars of description show; chapters start at 0:00; 8–12 tags; the title must match the video.
-Threads: 500 chars; conversational and first person; at most one hashtag.
-Reddit: title ≤300 chars; contribution before promotion; disclose affiliation; subreddit rules override everything.
-Pinterest: visual search — front-load the keyword in a ~40-char visible title, 500-char natural description, keywords instead of hashtags.
-WhatsApp: under ~400 chars, one link, opted-in recipients only.
-These limits change; flag any you believe has moved rather than ignoring it.`,
-  bios: `Bio limits: LinkedIn headline 220 characters and About 2,600; X bio 160; Instagram bio 150 plus a searchable 30-character name field; TikTok bio 80; YouTube channel description 1,000; Pinterest About 500; Threads bio 150. Limits change occasionally, so print the character count and verify in-app.`,
+  carouselBy: {
+    linkedin: `LinkedIn carousel — best at 8–12 slides, 4:5 or 1:1. One idea per slide, a headline of 8 words or fewer, a supporting line under 20 words. Slide 1 promises a specific outcome; the last slide carries the CTA. Put the URL in the first comment, not in the document.`,
+    instagram: `Instagram carousel — up to 20 slides at 4:5. One idea per slide, headline readable at thumbnail size. The caption's first line must work before the ~125-character cut, with alt text under 125 characters. The URL is not clickable: point to the bio link.`,
+  },
+  hashtagBy: {
+    linkedin: `LinkedIn hashtags — 3–5 specific tags at the end. No generic motivation tags.`,
+    x: `X hashtags — 0–2, and usually none. Extra tags do not help reach.`,
+    instagram: `Instagram hashtags — a mixed-size set of about 8–12 relevant tags: 3–5 in the caption, the rest in the first comment.`,
+    facebook: `Facebook hashtags — they add little. Use 0–2 at most.`,
+    tiktok: `TikTok hashtags — 2–4 tags that name the topic. Do not stuff a block.`,
+    youtube: `YouTube tags — 8–12 in the tag field, specific before generic. These are not hashtags in the title.`,
+    threads: `Threads hashtags — none, or one. Stacking looks out of place.`,
+    reddit: `Reddit hashtags — none. They read as marketing.`,
+    pinterest: `Pinterest hashtags — skip them. Put the keyword in the title and the description.`,
+    whatsapp: `WhatsApp hashtags — none.`,
+  },
+  bioBy: {
+    linkedin: `LinkedIn bio — headline 220 characters (this is the searchable line) and About 2,600.`,
+    x: `X bio — 160 characters.`,
+    instagram: `Instagram bio — 150 characters, plus a searchable name field of 30. The link in bio is the only clickable URL.`,
+    facebook: `Facebook bio — the Page intro is what people see, so lead with what you do and who it is for. The longer About can wait.`,
+    tiktok: `TikTok bio — 80 characters.`,
+    youtube: `YouTube bio — channel description up to 1,000 characters; the first lines are what search shows.`,
+    threads: `Threads bio — 150 characters.`,
+    reddit: `Reddit bio — the profile is rarely read. One plain sentence, and no promotion.`,
+    pinterest: `Pinterest bio — About up to 500 characters, written around the keyword a searcher would type.`,
+    whatsapp: `WhatsApp Channel bio — one or two lines on what updates arrive and how often.`,
+  },
+  calendarBy: {
+    linkedin: `LinkedIn — a text or document post, 3–5 hashtags, link in the first comment.`,
+    x: `X — a 280-character post or a short thread, 0–2 hashtags, link in the last post.`,
+    instagram: `Instagram — a caption whose first line stands alone, link in the bio.`,
+    facebook: `Facebook — a short post for a consumer audience, or 600–1,200 characters when the audience is professional. Link in the body.`,
+    tiktok: `TikTok — a short video with a caption under 150 characters. Link in the bio.`,
+    youtube: `YouTube — a title under 60 characters and the link in the first description line.`,
+    threads: `Threads — under 500 characters, conversational, at most one hashtag.`,
+    reddit: `Reddit — contribution before promotion, a native title, and an honest disclosure.`,
+    pinterest: `Pinterest — the keyword in the title, no hashtags, and the URL as the pin destination.`,
+    whatsapp: `WhatsApp — under about 400 characters, one link, and only an audience that opted in.`,
+  },
+  reelsBy: {
+    instagram: `Instagram packaging — the caption's first line must work before the ~125-character cut. 3–5 hashtags. Alt text under 125 characters. The URL is not clickable: point to the bio link.`,
+    youtube: `YouTube Shorts packaging — title under 60 characters, the URL in the first description line, and 3–5 specific tags. The title must match the video.`,
+    tiktok: `TikTok packaging — caption under 150 characters, 2–4 hashtags, and the spoken hook must match the first 2 seconds. The URL is not clickable: point to the bio link.`,
+  },
+  /**
+   * Mid-length briefs for prompts that carry several platforms at once. Each
+   * one states where the link belongs, because that is the detail models drop.
+   */
+  multi: {
+    linkedin: `LinkedIn — 3,000-char cap, but only ~210 chars show before "see more"; aim for 900–1,600 chars in short lines. Professional but human, 3–5 specific hashtags. Outbound links suppress reach: keep the URL out of the body, put it in the first comment, and say "link in the first comment" in the post.`,
+    x: `X (Twitter) — 280 chars per post. If the idea needs more room, write a 5–9 post thread where post 1 stands alone and each later post carries one idea. 0–2 hashtags, usually none. Keep the URL out of post 1; put it in the last post or a reply.`,
+    instagram: `Instagram — caption cap 2,200 chars with only ~125 visible before "more"; aim for 600–1,200 chars so it earns saves. 3–5 hashtags in the caption, up to 7 more in the first comment. Caption links are not clickable: point to the bio link and give the exact bio-link text. Always add alt text under 125 chars.`,
+    facebook: `Facebook — 40–80 chars wins for consumer, local, and community topics, but that is a ceiling for casual audiences, not a target. For a professional, financial, or technical audience write 600–1,200 chars in 3–5 short paragraphs, never a one-line post. Plain language, 0–2 hashtags. Links are not penalised: put the URL in the body and give the link-preview headline.`,
+    tiktok: `TikTok — caption under 150 chars, hook inside the first 1–2 seconds, on-screen text at 8 words or fewer per card and clear of UI safe zones, 2–4 discovery hashtags, native delivery rather than ad voice, no earnings or health claims. Caption links are not clickable: point to the bio link.`,
+    youtube: `YouTube — title under 60 chars so it is not truncated; only the first ~150 chars of the description show before "show more". Give title, description, 8–12 specific tags, and chapters from 0:00 if timestamps exist. Put the URL in the first description line.`,
+    threads: `Threads — 500 chars per post, conversational first person rather than broadcast copy, at most one hashtag, never a verbatim repost of the X version. Links are clickable here, so put the URL on the last line.`,
+    reddit: `Reddit — title up to 300 chars in that subreddit's native style; contribution before promotion; disclose any affiliation in one plain line; add a two-sentence TL;DR on long posts. No marketing voice or emoji headers. Put the URL in the body only where the subreddit allows it, and flag that it may not.`,
+    pinterest: `Pinterest — a visual search engine: front-load the primary keyword so the first ~40 chars of the title carry the meaning (100-char cap), write a 500-char description in natural sentences with supporting keywords and no stuffing, skip hashtags. The URL is the pin destination, and pin, description, and landing page must match.`,
+    whatsapp: `WhatsApp Channel — stay under ~400 chars with one clear action, since it lands beside personal chats. One link in the body and say where it goes. No mass-forward tone, no all-caps urgency, opted-in recipients only.`,
+  },
 } as const;
+
+/** Labels a `<!--when:PLATFORM=…-->` block matches against the multi-select. */
+const PLATFORM_LABEL = {
+  linkedin: "LinkedIn",
+  x: "X (Twitter)",
+  instagram: "Instagram",
+  facebook: "Facebook",
+  tiktok: "TikTok",
+  youtube: "YouTube",
+  threads: "Threads",
+  reddit: "Reddit",
+  pinterest: "Pinterest",
+  whatsapp: "WhatsApp Channel",
+} as const;
+
+/**
+ * One conditional block per brief. Filling the prompt keeps a block only when
+ * that option is selected, so a LinkedIn request never carries a TikTok rule.
+ */
+function whenBlocks(
+  briefs: { readonly [key: string]: string },
+  field = "PLATFORM",
+) {
+  return Object.entries(briefs)
+    .map(([key, body]) => {
+      const label =
+        field === "PLATFORM"
+          ? PLATFORM_LABEL[key as keyof typeof PLATFORM_LABEL] ?? key
+          : key;
+      return `<!--when:${field}=${label}-->\n${body}\n<!--/when-->`;
+    })
+    .join("\n");
+}
+
+const AD_CHANNEL_LIMITS: Record<string, string> = {
+  "Google Search RSA":
+    "Google Search RSA — up to 15 headlines of about 30 characters and up to 4 descriptions of about 90. Put the offer in the headline, not after it.",
+  "Meta feed":
+    "Meta feed — primary text truncates near 125 characters, so the offer goes in that first line. Headline about 40 characters.",
+  "LinkedIn ads":
+    "LinkedIn ads — intro text truncates near 150 characters, headline about 70, description about 100. Professional, and no hype.",
+  "X ads":
+    "X ads — the post stays under 280 characters, and shorter performs. One idea, and no hashtag stack.",
+};
 
 const PROMPTS: AiPromptMeta[] = [
   {
@@ -881,7 +1144,9 @@ Return:
 3) One suggested visual idea per slide
 4) A closing call-to-action slide
 
-Do not invent statistics. Mark unknown facts as [TO CONFIRM]. Keep language skimmable for [TIME LIMIT] minutes of speaking.`,
+Do not invent statistics. Mark unknown facts as [TO CONFIRM]. Keep language skimmable for [TIME LIMIT] minutes of speaking.
+Write every slide in full. A word cap applies per slide, not to the deck.`,
+    wordLimitScope: "each",
     defaults: {
       AUDIENCE: "product managers and engineers",
       GOAL: "align the team on the Q2 launch plan",
@@ -1177,8 +1442,11 @@ Include:
 - One common misconception check
 - A written alternative to an oral explanation
 
+Write every section. A word cap applies per section, not to the whole lesson.
+
 Avoid: [AVOID]
 Do not invent required readings or institutional rules.`,
+    wordLimitScope: "each",
     defaults: {
       SUBJECT: "computer science",
       DURATION: "50",
@@ -1237,7 +1505,9 @@ PLOs (if any): [PLOS]
 
 For each week give: topic, learning outcome, beginner activity, assessment evidence.
 Check workload and accessibility at a high level.
-Do not invent required readings or institutional rules.`,
+Do not invent required readings or institutional rules.
+Write every week. A word cap applies per week, not to the whole outline.`,
+    wordLimitScope: "each",
     defaults: {
       "WEEK COUNT": "16",
       "COURSE NAME": "Programming Fundamentals with Python",
@@ -1953,9 +2223,25 @@ Facts allowed: [FACTS]
 Count: [COUNT] variants
 Length limit: [LIMIT]
 
-Return captions only, numbered.
-Do not invent metrics or fake urgency.
-Hashtags: [HASHTAG RULE].`,
+Platform briefs — only the platforms I selected:
+${whenBlocks(PLATFORM_LIMITS.multi)}
+Hashtag rule: [HASHTAG RULE]
+Link to include: [LINK]
+
+For each platform I listed, return one block:
+CAPTION — finished copy, ready to paste.
+HOOK — the opening line before that platform's cut.
+HASHTAGS — in that platform's convention, or "none".
+LINK PLACEMENT — where the URL goes, with it written out in full, or "no link supplied".
+ALT TEXT — where the platform supports it, describing only the facts above, or "not supported".
+COUNT — characters used versus the limit.
+
+Hard rules:
+- Write only for the platforms I listed.
+- If a length limit is set above and it conflicts with a platform brief, follow the platform brief.
+- Write [LINK] verbatim for every platform, in the place that platform's brief requires. Never shorten or drop it.
+- Never reuse a sentence across platforms, and never invent metrics or urgency.`,
+    wordLimitScope: "each",
     defaults: {
       PLATFORM: "LinkedIn",
       TOPIC: "shipping a free browser QR code generator",
@@ -1964,13 +2250,14 @@ Hashtags: [HASHTAG RULE].`,
       CTA: "try the free tool",
       FACTS: "runs locally in the browser; PNG download; no signup",
       COUNT: "5",
-      LIMIT: "1,200 characters",
-      "HASHTAG RULE": "max 3 relevant tags, optional",
+      LIMIT: "",
+      "HASHTAG RULE": "platform-appropriate only: 3–5 on LinkedIn and Instagram, none on X",
+      LINK: "tools.ibrahimwali.com",
     },
-    optional: ["LIMIT"],
+    optional: ["LIMIT", "LINK", "HASHTAG RULE"],
     howTo: [
-      "Choose platform, voice, and length limit.",
-      "List allowed facts only.",
+      "Tick only the platforms you will post on — other briefs are left out.",
+      "List allowed facts, and paste the exact URL if the caption should carry one.",
       "Open the prompt in your assistant.",
       "Count characters before posting.",
     ],
@@ -2756,6 +3043,12 @@ Return a reply that:
 - offers escalation path: [ESCALATION]
 
 Do not invent refunds, credits, or timelines unless listed in policy.`,
+    fields: {
+      CHANNEL: {
+        kind: "combobox",
+        options: ["email", "live chat", "phone", "social comment"],
+      },
+    },
     defaults: {
       CHANNEL: "email",
       ISSUE: "image compressor preview looks blank on Safari",
@@ -2812,7 +3105,9 @@ Tone: [TONE]
 
 Each answer must be accurate to the facts.
 If a common question cannot be answered from facts, include it with answer [TO CONFIRM].
-Do not invent pricing tiers or security certifications.`,
+Do not invent pricing tiers or security certifications.
+Write every pair in full. A word cap applies per answer, not to the whole FAQ.`,
+    wordLimitScope: "each",
     defaults: {
       PRODUCT: "Ibrahim Tools",
       AUDIENCE: "first-time visitors",
@@ -3154,7 +3449,9 @@ Slide count: [SLIDES]
 
 Return slide titles, bullets, and speaker notes.
 Do not invent revenue, users, or logos.
-Mark gaps [TO CONFIRM].`,
+Mark gaps [TO CONFIRM].
+Write every slide. A word cap applies per slide, not to the deck.`,
+    wordLimitScope: "each",
     defaults: {
       "ONE LINER": "Local-first free tools that respect privacy and teach as you work",
       PROBLEM: "online utilities force uploads and bury instructions",
@@ -3269,10 +3566,25 @@ Audience: [AUDIENCE]
 Must include: [MUST INCLUDE]
 Must avoid: [MUST AVOID]
 Count: [COUNT]
-Length limits: [LIMITS]
+Channel limits for the channel I selected:
+${whenBlocks(AD_CHANNEL_LIMITS, "CHANNEL")}
+My stricter length override, if I set one: [LIMITS]
 
-Return primary texts / headlines / descriptions as required by the channel.
-Do not invent discounts, guarantees, or medical claims.`,
+Return primary texts, headlines, and descriptions that fit the channel limit above.
+Write every variant out in full — do not stop after a pattern and say "repeat".
+Do not invent discounts, guarantees, or medical claims.
+If I named a channel with no limit above, use its current ad spec and say so in one line.`,
+    fields: {
+      CHANNEL: {
+        kind: "combobox",
+        options: [
+          "Google Search RSA",
+          "Meta feed",
+          "LinkedIn ads",
+          "X ads",
+        ],
+      },
+    },
     defaults: {
       CHANNEL: "Google Search RSA",
       OFFER: "free AI prompt tools with open-in-ChatGPT buttons",
@@ -3281,8 +3593,9 @@ Do not invent discounts, guarantees, or medical claims.`,
       "MUST INCLUDE": "free",
       "MUST AVOID": "guaranteed ranking, “best AI”, fake urgency",
       COUNT: "8 headlines, 4 descriptions",
-      LIMITS: "headlines ~30 chars, descriptions ~90 chars",
+      LIMITS: "",
     },
+    optional: ["LIMITS"],
     howTo: [
       "Choose channel and length limits.",
       "Lock must-include and must-avoid rules.",
@@ -3385,12 +3698,27 @@ Count: [COUNT]
 
 For each question include: what good answers show, a follow-up, and a red flag.
 Avoid trivia that does not predict job performance.
-Do not invent company confidential scenarios.`,
+Do not invent company confidential scenarios.
+Write every question in full. A word cap applies per question, not to the whole set, so do not drop questions to save words.`,
+    wordLimitScope: "each",
+    fields: {
+      MIX: {
+        kind: "multiselect",
+        options: [
+          "behavioral",
+          "practical scenario",
+          "technical",
+          "collaboration",
+          "case study",
+        ],
+        allowCustom: true,
+      },
+    },
     defaults: {
       ROLE: "full-stack engineer",
       LEVEL: "mid",
       COMPETENCIES: "TypeScript, system design judgment, communication, ownership",
-      MIX: "behavioral + practical scenario + collaboration",
+      MIX: "behavioral, practical scenario, collaboration",
       COUNT: "8",
     },
     howTo: [
@@ -3605,6 +3933,19 @@ Return:
 
 Keep node labels short.
 Do not invent extra systems not listed in actors/process.`,
+    fields: {
+      TYPE: {
+        kind: "select",
+        options: [
+          "flowchart TD",
+          "sequenceDiagram",
+          "classDiagram",
+          "stateDiagram-v2",
+          "erDiagram",
+          "gantt",
+        ],
+      },
+    },
     defaults: {
       TYPE: "sequenceDiagram",
       PROCESS:
@@ -3772,7 +4113,15 @@ Learning outcome: [OUTCOME]
 
 For each item provide: question, options (if MCQ), correct answer, brief rationale, common misconception distractor note.
 Do not use copyrighted exam banks.
-Keep language accessible.`,
+Keep language accessible.
+Write every question in full, including its answer and rationale. Do not stop early to save words.`,
+    wordLimitScope: "each",
+    fields: {
+      FORMAT: {
+        kind: "select",
+        options: ["multiple choice", "short answer", "true or false", "mixed"],
+      },
+    },
     defaults: {
       TOPIC: "Python for-loops",
       LEVEL: "beginner",
@@ -4693,7 +5042,15 @@ Length: [LENGTH]
 Return 3 variants.
 Do not invent case studies, titles, or mutual connections.
 Mark gaps [TO CONFIRM].
-Do not send.`,
+Do not send.
+Write all 3 variants in full.`,
+    wordLimitScope: "each",
+    fields: {
+      CHANNEL: {
+        kind: "combobox",
+        options: ["email", "LinkedIn message", "cold call"],
+      },
+    },
     defaults: {
       CHANNEL: "email",
       "RECIPIENT ROLE": "Head of Content",
@@ -5193,7 +5550,7 @@ Do not invent participants or quotes.`,
 
 Write UX microcopy.
 
-UI surface: [PLATFORM]
+UI surface: [UI SURFACE]
 State: [SCENARIO]
 User goal: [GOAL]
 Voice: [VOICE]
@@ -5204,7 +5561,7 @@ Return 5 options for: headline, body (1–2 sentences), primary button, secondar
 Do not blame the user.
 Keep legal/privacy meaning accurate.`,
     defaults: {
-      PLATFORM: "AI prompt workspace",
+      "UI SURFACE": "AI prompt workspace",
       SCENARIO: "empty filled-prompt preview before placeholders are edited",
       GOAL: "help the user start editing example prefills confidently",
       VOICE: "clear, calm, practical",
@@ -5444,6 +5801,7 @@ Deliver, in this order:
 
 Hard rules:
 - One idea per post. Cut every sentence that does not serve the post goal above.
+- Write [LINK] into the first comment exactly as given, and reference it in the post as "link in the first comment". Never shorten, paraphrase, or drop it.
 - No engagement bait ("agree?", "thoughts?" as the only CTA), no humble-bragging, no invented client stories or metrics.
 - Write at a human cadence: vary sentence length, avoid three-word-line gimmick formatting throughout.
 - Never claim results that are not in the facts above.`,
@@ -5527,9 +5885,12 @@ Deliver:
 
 Hard rules:
 - Never exceed 280 characters per post. Count before you answer; if a post is over, rewrite it shorter.
+- A word cap applies to each post, not to the whole set. Do not drop posts to save words.
+- Write [LINK] into the reply post exactly as given. Never shorten, paraphrase, or drop it, and keep it out of the hook.
 - No thread-bait ("a 🧵 you cannot miss"), no fake stats, no stacked hashtags.
 - Cut hedging words: very, really, just, actually, basically.
 - One idea per post. If two ideas fit, split them.`,
+    wordLimitScope: "each",
     defaults: {
       FORMAT: "a 7-post thread plus 5 standalone options",
       TOPIC: "editable AI prompt templates beat saved chat history",
@@ -5602,6 +5963,7 @@ Call to action: [CTA]
 ${PLATFORM_LIMITS.instagram}
 Hashtag rule: [HASHTAG RULE]
 Emoji rule: [EMOJI RULE]
+Link (not clickable in the caption — name the bio-link text and put the URL in the first comment): [LINK]
 
 Deliver:
 1. Three caption options. For each: a first line under 125 characters that works before the "more" cut, then the body in short lines.
@@ -5613,9 +5975,17 @@ Hard rules:
 - Caption stays under 2,200 characters.
 - No banned or spam-flagged hashtag patterns, no #followforfollow reciprocity bait.
 - Never describe anything that is not in the visual description above; alt text must match the real image.
-- No invented testimonials, prices, or results.`,
+- No invented testimonials, prices, or results.
+- Write [LINK] in the first comment exactly as given, and say "link in bio" in the caption. Never shorten or drop it.`,
+    wordLimitScope: "each",
+    fields: {
+      FORMAT: {
+        kind: "select",
+        options: ["single image", "carousel", "Reel", "Story"],
+      },
+    },
     defaults: {
-      FORMAT: "carousel (6 slides)",
+      FORMAT: "carousel",
       TOPIC: "three AI prompts that save a content team an hour a week",
       VISUAL:
         "clean text slides on paper-coloured background with one screenshot of the prompt editor",
@@ -5626,8 +5996,9 @@ Hard rules:
       CTA: "save this and try the first prompt tonight",
       "HASHTAG RULE": "max 12 total, relevant to AI tools and content workflow",
       "EMOJI RULE": "sparingly, only to separate sections",
+      LINK: "tools.ibrahimwali.com/category/ai",
     },
-    optional: ["HASHTAG RULE", "EMOJI RULE", "CTA", "VOICE"],
+    optional: ["HASHTAG RULE", "EMOJI RULE", "CTA", "VOICE", "LINK"],
     howTo: [
       "Describe the post type and what is actually visible.",
       "Set the goal — saves, comments, or profile visits change the caption.",
@@ -5695,6 +6066,7 @@ Deliver:
 
 Hard rules:
 - Plain language, no industry jargon, no assumed prior knowledge.
+- Write [LINK] into the body of both versions exactly as given. Never shorten, paraphrase, or drop it.
 - No clickbait, no "share to win" mechanics, no invented offers or deadlines.
 - If the surface above is a Group, respect community norms: helpful first, promotion last or absent.
 - Every factual claim must come from the facts above.`,
@@ -5755,9 +6127,9 @@ Hard rules:
       "ai-instagram-caption-prompt",
       "ai-content-calendar-prompt",
     ],
-    template: `Act as a social media lead who writes natively for each platform. You never paste the same text everywhere; you rebuild the idea for how each feed actually reads.
+    template: `Act as a social media lead who writes natively for each platform. You never paste one text everywhere; you rebuild the idea for how each feed reads, and you hand over copy that ships without edits.
 
-Create platform-native posts from one idea.
+Create ready-to-publish, platform-native posts from one idea.
 
 Platforms to write for: [PLATFORM]
 Topic: [TOPIC]
@@ -5767,25 +6139,36 @@ Goal: [POST GOAL]
 My point of view: [POV]
 Voice: [VOICE]
 Call to action: [CTA]
-Link: [LINK]
+Link to include: [LINK]
 Hashtag rule: [HASHTAG RULE]
 Emoji rule: [EMOJI RULE]
 
-Platform briefs — apply only the ones I listed above:
-${PLATFORM_LIMITS.compact}
+Platform briefs for the platforms I selected:
+${whenBlocks(PLATFORM_LIMITS.multi)}
+These limits change; flag any you believe has moved rather than ignoring it.
 
-Deliver, per selected platform, under its own heading:
-1. The post, written natively for that platform's length and reading pattern.
-2. A hook line built for that platform's visible-text cut.
-3. Hashtags or keywords in that platform's convention (and none where the platform does not reward them).
-4. Format note: what asset it needs (image, carousel, video, link preview) and where the link goes.
-5. Character or duration count so I can verify the fit.
+For each platform I listed, return one block with exactly these labelled parts:
+
+## <Platform name>
+POST — finished copy, ready to paste: no bracketed gaps and no notes to me inside the text.
+HOOK — the opening line exactly as it appears before that platform's visible-text cut.
+HASHTAGS — in that platform's convention, or "none — not rewarded here".
+LINK PLACEMENT — body, first comment, reply, bio link, or pin destination, with the full URL written out.
+FIRST COMMENT / REPLY — the exact text to post there, or "not needed".
+ASSET — the image, carousel, or video to pair with it, described well enough to brief a designer, plus alt text where supported.
+COUNT — characters used versus the limit, like "1,180 / 3,000".
 
 Hard rules:
-- Never reuse the same sentences across platforms. Different reading pattern means different writing.
-- Respect each platform's stated limit; if a draft exceeds it, rewrite shorter before answering.
-- Keep one consistent claim set across platforms; only the facts above may be stated.
-- Note in one line if you believe any stated platform limit has changed rather than silently ignoring it.`,
+- Write only for the platforms I listed; ignore every other platform.
+- If a platform I listed has no brief above, use its current best practice and say so in one line.
+- Every POST must be publishable as-is. If a fact is missing, write [TO CONFIRM] in the post and repeat it under "Not verified"; never leave an instruction to me in the copy.
+- Write [LINK] verbatim and in full for every platform, in whichever of POST, FIRST COMMENT / REPLY, or LINK PLACEMENT that platform's convention requires. Never shorten, paraphrase, or drop it.
+- Never invent a URL: if no link is given above, write "no link supplied" under LINK PLACEMENT.
+- Match the depth this audience needs. Short-form guidance is a ceiling, not a target: for a professional, financial, or technical audience write the full contextual version, never a single line.
+- Never reuse a sentence across platforms. A different reading pattern means different writing.
+- Respect each character limit: count before answering and rewrite anything that overruns.
+- Keep one consistent claim set across platforms; only the facts above may be stated.`,
+    wordLimitScope: "each",
     defaults: {
       PLATFORM: "LinkedIn, X (Twitter), Instagram, Facebook",
       TOPIC: "launching 90+ editable AI prompt pages with one-click open in ChatGPT, Claude, and Grok",
@@ -5802,9 +6185,9 @@ Hard rules:
     },
     optional: ["LINK", "HASHTAG RULE", "EMOJI RULE", "CTA", "VOICE", "POV"],
     howTo: [
-      "List the platforms you need in the Platform field.",
+      "Tick the platforms you publish on — only their briefs are added to the prompt.",
       "Add the topic plus the facts and point of view you can stand behind.",
-      "Blank out link, hashtag, or emoji rules to remove those lines.",
+      "Paste the exact URL in the link field so it appears in every platform's output.",
       "Open in your assistant, then schedule each native version separately.",
     ],
     faqs: [
@@ -5815,7 +6198,15 @@ Hard rules:
       ),
       faq(
         "Can I select just two platforms?",
-        "Yes. It only writes for the platforms you list, and ignores the briefs for the rest.",
+        "Yes. The platform field is a multi-select, and only the briefs for the platforms you tick are added to the prompt. Pick LinkedIn and X and the prompt contains those two briefs and nothing else.",
+      ),
+      faq(
+        "Why was my link missing from the generated posts?",
+        "Older versions only listed the link as context. The prompt now requires the exact URL to appear verbatim for every platform — in the post body, the first comment, or as the named destination — and forbids inventing one when the field is blank.",
+      ),
+      faq(
+        "Why did my Facebook post come back as one short line?",
+        "Short Facebook posts win for consumer topics, which older wording treated as a target. The brief now calls that a ceiling for casual audiences and asks for 600–1,200 characters in short paragraphs when the audience is professional, financial, or technical.",
       ),
       faq(
         "Are the platform limits guaranteed current?",
@@ -5823,14 +6214,14 @@ Hard rules:
       ),
     ],
     benefits: [
-      "Native rewrite per platform, not duplicates",
-      "Character and duration counts to verify fit",
-      "Pick only the platforms you publish on",
+      "Only your selected platforms get briefs",
+      "Publishable copy with link placement per feed",
+      "Character counts against each platform limit",
     ],
     guide: [
       "Repurposing is rewriting, not reposting",
       "The same idea needs different shapes: LinkedIn hides text after roughly 210 characters, X caps posts at 280, Instagram cuts at about 125, Reddit punishes promotion, and Pinterest indexes keywords rather than hashtags. Pasting one block everywhere guarantees it underperforms on at least three of them.",
-      "List only the platforms you actually publish on, give the model one consistent claim set, and state your point of view. Leave link, hashtag, or emoji rules blank to remove them. Open in your assistant and review each platform block on its own.",
+      "Tick only the platforms you publish on — the prompt drops every other brief, so the model is never told about TikTok when you asked for LinkedIn. Give one consistent claim set, state your point of view, and paste the exact URL so each platform gets the link in the right place.",
       "Confirm the counts, make sure claims stayed identical across platforms, and treat the built-in limits as strong defaults rather than permanent facts — platforms change these regularly.",
     ],
   },
@@ -5862,22 +6253,27 @@ Goal: [POST GOAL]
 What I can actually film or screen-record: [VISUAL]
 Voice: [VOICE]
 Call to action: [CTA]
+Link to include: [LINK]
 ${PLATFORM_LIMITS.shortVideo}
+
+Packaging for the platforms I selected — the script is shared, the caption is not:
+${whenBlocks(PLATFORM_LIMITS.reelsBy)}
 
 Deliver a table with one row per beat: Timecode | Spoken line | On-screen text | Shot / b-roll.
 Then add:
 1. Three hook options for seconds 0–2, each visual as well as verbal.
 2. A retention note: where viewers are most likely to drop and what keeps them.
-3. A caption under 150 characters plus a pinned-comment idea.
+3. For each platform I listed, its own caption or title following the packaging note above. Do not reuse one caption across platforms.
 4. A loop or payoff line for the final second.
 
 Hard rules:
 - No "hey guys, welcome back" intro. Start at the value.
 - Spoken lines must be sayable in one breath; keep on-screen text under 8 words per card.
 - Total spoken words must fit the stated length at roughly 2.5 words per second — count and adjust.
-- No invented statistics, trending-sound names, or results.`,
+- No invented statistics, trending-sound names, or results.
+- Write [LINK] into each platform's caption or description exactly as given, in the place its packaging note requires. Never shorten or drop it.`,
     defaults: {
-      PLATFORM: "Instagram Reels and YouTube Shorts",
+      PLATFORM: "Instagram, YouTube, TikTok",
       DURATION: "30",
       TOPIC: "stop retyping the same AI prompt every week",
       FACTS: "editable placeholder fields; one click opens ChatGPT or Claude; free, no signup",
@@ -5886,8 +6282,9 @@ Hard rules:
       VISUAL: "screen recording of filling placeholders then clicking Open in ChatGPT",
       VOICE: "fast, plain, no hype",
       CTA: "save this for your next content day",
+      LINK: "tools.ibrahimwali.com/category/ai",
     },
-    optional: ["CTA", "VOICE"],
+    optional: ["CTA", "VOICE", "LINK"],
     howTo: [
       "Set platform, duration, and what you can realistically film.",
       "Add the facts and goal for the video.",
@@ -6039,8 +6436,11 @@ Deliver:
 
 Hard rules:
 - A title must never promise something the video does not deliver. No "you won't believe", no fake urgency.
+- Write [LINK] into the description's resources section exactly as given. Never shorten, paraphrase, or drop it.
 - Do not invent chapter timestamps, sponsor names, or view counts.
-- Keep titles readable: no ALL CAPS walls, at most one bracketed qualifier.`,
+- Keep titles readable: no ALL CAPS walls, at most one bracketed qualifier.
+- A word cap applies to the description on its own. Do not shorten the description just because the titles also count.`,
+    wordLimitScope: "each",
     defaults: {
       TOPIC: "building a reusable AI prompt library you will actually use",
       FACTS:
@@ -6108,6 +6508,7 @@ Audience: [AUDIENCE]
 Goal: [POST GOAL]
 Voice: [VOICE]
 ${PLATFORM_LIMITS.threads}
+Link (clickable — put it on the last line): [LINK]
 
 Deliver:
 1. Four standalone posts under 500 characters, each with a different entry point (observation, question, small story, useful tip).
@@ -6119,9 +6520,12 @@ Hard rules:
 - Conversational, first person, no corporate announcement voice.
 - At most one hashtag, and only if it genuinely aids discovery.
 - No reposted X copy — write for a slower, chattier feed.
-- Only the facts above may be stated as true.`,
+- Only the facts above may be stated as true.
+- Write [LINK] on the last line of the post you recommend, exactly as given. Never shorten or drop it.`,
+    wordLimitScope: "each",
     defaults: {
       TOPIC: "what people actually edit when they reuse an AI prompt",
+      LINK: "",
       FACTS:
         "our prompt pages expose every variable as an editable field; most people change audience, tone, and length first",
       POV: "the interesting part of prompting is the variables, not the magic words",
@@ -6129,7 +6533,7 @@ Hard rules:
       "POST GOAL": "replies and follows",
       VOICE: "curious, candid, low-key",
     },
-    optional: ["VOICE", "POV"],
+    optional: ["VOICE", "POV", "LINK"],
     howTo: [
       "Add a topic and a genuine observation.",
       "Open in your assistant and pick the entry point that fits your feed.",
@@ -6182,6 +6586,7 @@ My relationship to the subject (disclose honestly): [DISCLOSURE]
 Audience: [AUDIENCE]
 Goal: [POST GOAL]
 ${PLATFORM_LIMITS.reddit}
+Link (only where this subreddit allows one): [LINK]
 
 Deliver:
 1. Three title options under 300 characters, written the way that subreddit actually titles posts.
@@ -6194,7 +6599,8 @@ Hard rules:
 - Contribution first. If the post only exists to promote something, say so plainly and keep it short.
 - No marketing voice, no emoji headers, no exclamation stacking.
 - Do not invent subreddit rules; if the rules I pasted are thin, say which ones I must verify before posting.
-- Never fabricate experience, credentials, or results.`,
+- Never fabricate experience, credentials, or results.
+- If a link is given, write [LINK] in the body exactly as given and say whether the subreddit may remove it. Never shorten or invent a URL.`,
     defaults: {
       SUBREDDIT: "r/productivity",
       RULES: "no low-effort posts; self-promotion only with disclosure and value; no referral links",
@@ -6204,8 +6610,9 @@ Hard rules:
       DISCLOSURE: "I built the tool being discussed",
       AUDIENCE: "people who already use AI for work and dislike copy-paste workflows",
       "POST GOAL": "useful discussion, and clicks only if the thread finds it relevant",
+      LINK: "",
     },
-    optional: [],
+    optional: ["LINK"],
     howTo: [
       "Read the subreddit rules and paste the ones that apply.",
       "State your affiliation honestly in the Disclosure field.",
@@ -6272,9 +6679,12 @@ Deliver:
 
 Hard rules:
 - Keywords must read like a human sentence. No comma-separated keyword dumps.
+- Print [LINK] with the chosen pin as its destination URL, exactly as given.
 - No hashtag blocks; at most one if genuinely useful.
 - The copy must match the described image and the destination page — no bait.
-- No invented prices, availability, or claims.`,
+- No invented prices, availability, or claims.
+- Write every title and description in full. A word cap applies to each description, not to the whole set.`,
+    wordLimitScope: "each",
     defaults: {
       TOPIC: "free AI prompt templates for content planning",
       LINK: "tools.ibrahimwali.com/category/ai",
@@ -6337,7 +6747,12 @@ Audience: [AUDIENCE]
 Goal: [POST GOAL]
 Voice: [VOICE]
 Call to action: [CTA]
-${PLATFORM_LIMITS.carousel}
+Link to include: [LINK]
+
+Carousel brief for the platform I selected:
+${whenBlocks(PLATFORM_LIMITS.carouselBy)}
+If I listed a platform with no brief above, say whether a carousel fits there and follow its current format.
+Slide headlines stay at 8 words or fewer and supporting lines under 20 words even if a word cap is higher.
 
 Deliver:
 1. A slide table: Slide | Headline (max 8 words) | Supporting line (max 20 words) | Visual suggestion.
@@ -6350,7 +6765,8 @@ Hard rules:
 - One idea per slide. If a slide needs two sentences to explain, split it.
 - Headlines must be readable at thumbnail size — short words, no full sentences.
 - No invented statistics on any slide; use only the facts above.
-- Do not repeat the cover headline verbatim on the last slide.`,
+- Do not repeat the cover headline verbatim on the last slide.
+- Write [LINK] where that platform's brief puts it, exactly as given. Never shorten or drop it.`,
     defaults: {
       PLATFORM: "LinkedIn",
       "SLIDE COUNT": "8",
@@ -6361,8 +6777,9 @@ Hard rules:
       "POST GOAL": "saves and profile visits",
       VOICE: "clear, confident, practical",
       CTA: "save this and start with the one you do weekly",
+      LINK: "tools.ibrahimwali.com/category/ai",
     },
-    optional: ["CTA", "VOICE"],
+    optional: ["CTA", "VOICE", "LINK"],
     howTo: [
       "Set platform and slide count.",
       "List the facts each slide can draw from.",
@@ -6413,10 +6830,13 @@ Account size: [LEVEL]
 Audience: [AUDIENCE]
 Content themes: [PILLARS]
 Goal: [POST GOAL]
-${PLATFORM_LIMITS.hashtags}
+
+Hashtag conventions for the platforms I selected:
+${whenBlocks(PLATFORM_LIMITS.hashtagBy)}
+Tag sizes shift, so label every size estimate as approximate and tell me to verify in the app.
 
 Deliver:
-1. Three tiers per platform: broad reach, mid-size niche, and small community tags, with the recommended count for that platform.
+1. Three tiers per platform: broad reach, mid-size niche, and small community tags, with the recommended count for that platform. Where the brief says hashtags are not used, say that in one line instead of inventing tags.
 2. Two rotation sets so I am not posting the identical block every time.
 3. Tags to avoid and why (banned-pattern risk, bot-heavy, off-topic, or too generic).
 4. A branded-tag suggestion with a one-line reason to use it.
@@ -6424,11 +6844,13 @@ Deliver:
 
 Hard rules:
 - Do not claim exact follower counts or post volumes for any tag; label all size estimates as approximate and tell me to verify in-app.
-- Respect each platform's convention: a few tags on LinkedIn, minimal on X, none-to-one on Threads, keywords instead of hashtags on Pinterest.
+- Follow only the conventions in the briefs above. If I listed a platform with no brief, use its current norm and say so in one line.
 - No engagement-pod or follow-for-follow tags.
-- Only suggest tags that genuinely relate to the niche above.`,
+- Only suggest tags that genuinely relate to the niche above.
+- Give a complete set for every platform I listed. Do not drop one to save words.`,
+    wordLimitScope: "each",
     defaults: {
-      PLATFORM: "Instagram and LinkedIn",
+      PLATFORM: "Instagram, LinkedIn",
       TOPIC: "practical AI tools and prompt workflows",
       LEVEL: "small account, under 5,000 followers",
       AUDIENCE: "content teams, educators, and solo operators",
@@ -6489,6 +6911,9 @@ Business goal: [POST GOAL]
 Assets I already have: [FACTS]
 Key dates or launches: [NOTES]
 
+Format notes for the platforms I selected:
+${whenBlocks(PLATFORM_LIMITS.calendarBy)}
+
 Deliver:
 1. A week-by-week table: Week | Day | Platform | Pillar | Working title | Format | Asset needed | CTA.
 2. A pillar balance check: percentage of posts per pillar, and a warning if promotion exceeds roughly one in four posts.
@@ -6501,6 +6926,7 @@ Hard rules:
 - No invented launch dates, events, or data. Use only the key dates and assets I listed.
 - Every post needs a reason to exist tied to the business goal above.
 - Mark anything that depends on an asset I have not confirmed as [TO CONFIRM].`,
+    wordLimitScope: "each",
     defaults: {
       PLATFORM: "LinkedIn, Instagram, X (Twitter)",
       "WEEK COUNT": "4",
@@ -6563,11 +6989,15 @@ Proof I can show: [PROOF]
 What I want people to do next: [CTA]
 Voice: [VOICE]
 Keywords to include naturally: [KEYWORDS]
-${PLATFORM_LIMITS.bios}
+Link-in-bio URL: [LINK]
 
-Deliver, per platform:
+Bio limits for the platforms I selected:
+${whenBlocks(PLATFORM_LIMITS.bioBy)}
+Limits change occasionally, so print the character count and tell me to verify in the app.
+
+Deliver, per selected platform:
 1. Three bio options, each inside that platform's character limit, with the count shown.
-2. One keyword-aware variant for platforms where search matters (LinkedIn headline, Instagram name field).
+2. One keyword-aware variant where that platform's name or headline is searchable.
 3. A link-in-bio label suggestion, maximum four words.
 4. One line on what each option emphasises, so I can pick deliberately.
 
@@ -6575,7 +7005,10 @@ Hard rules:
 - No "passionate about", "guru", "ninja", "thought leader", or unverifiable superlatives.
 - Say the actual job and the actual benefit. Vague beats nothing, but specific beats vague.
 - Only use the proof I listed; never invent titles, awards, or client names.
-- Respect every character limit and print the count.`,
+- Respect every character limit and print the count.
+- Write only for the platforms I listed.
+- Print [LINK] next to the link-in-bio label, exactly as given. Never shorten or invent a URL.`,
+    wordLimitScope: "each",
     defaults: {
       PLATFORM: "LinkedIn, X (Twitter), Instagram",
       FACTS:
@@ -6585,8 +7018,9 @@ Hard rules:
       CTA: "open the free tools",
       VOICE: "plain, confident, no hype",
       KEYWORDS: "AI prompts, free tools, privacy-first",
+      LINK: "tools.ibrahimwali.com",
     },
-    optional: ["KEYWORDS", "CTA", "VOICE", "PROOF"],
+    optional: ["KEYWORDS", "CTA", "VOICE", "PROOF", "LINK"],
     howTo: [
       "Say plainly what you do and who you help.",
       "List only provable credentials.",
@@ -6651,8 +7085,11 @@ Hard rules:
 - Admit the real limitations I listed; do not promise fixes, refunds, or timelines that are not in the facts above.
 - Keep public replies short; detail belongs in DM or a support link.
 - Do not ask for personal or payment details in a public reply.`,
+    fields: {
+      PLATFORM: { kind: "combobox", options: SOCIAL_PLATFORMS },
+    },
     defaults: {
-      PLATFORM: "Instagram comments",
+      PLATFORM: "Instagram",
       COMMENT:
         "Nice tool but how do I know you're not just collecting all my prompts on your server?",
       SENTIMENT: "sceptical but reasonable",
@@ -6728,7 +7165,7 @@ Deliver:
 
 Hard rules:
 - No "Hi dear", no mass-forward tone, no chains, no all-caps urgency.
-- One link maximum. State plainly where it goes.
+- Write [LINK] into both variants exactly as given, and state plainly where it goes. One link maximum.
 - Never imply a personal relationship that does not exist, and never promise anything beyond the facts above.
 - Respect consent: this goes only to people who opted in.`,
     defaults: {
@@ -6771,7 +7208,7 @@ Hard rules:
 /** Every prompt gets the shared response controls and quality bar. */
 const COMPOSED_PROMPTS: AiPromptMeta[] = PROMPTS.map((p) => ({
   ...p,
-  template: composeTemplate(p.template),
+  template: composeTemplate(p.template, p.wordLimitScope),
   defaults: {
     ...Object.fromEntries(GLOBAL_OPTIONAL_KEYS.map((k) => [k, ""])),
     ...p.defaults,
@@ -6792,7 +7229,16 @@ export function isOptionalField(slug: string, key: string) {
 }
 
 export function choicesFor(key: string): string[] | undefined {
-  return PLACEHOLDER_CHOICES[key];
+  return FIELD_SPECS[key]?.options;
+}
+
+/**
+ * How a placeholder should be edited. A prompt can override the shared
+ * registry when the same key means one choice in one prompt and many in another.
+ */
+export function fieldSpec(key: string, slug?: string): FieldSpec {
+  const override = slug ? AI_PROMPT_BY_SLUG[slug]?.fields?.[key] : undefined;
+  return override ?? FIELD_SPECS[key] ?? { kind: "text" };
 }
 
 export const AI_PROMPT_TOOLS: ToolDefinition[] = PROMPTS.map((p) => {

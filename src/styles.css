@@ -1412,6 +1412,71 @@ img {
 .field-group-optional .helper {
   margin-bottom: 14px;
 }
+.field-warning {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.field-select {
+  width: 100%;
+}
+.field-multiselect {
+  display: grid;
+  gap: 8px;
+}
+.field-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+.chip-toggle:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.chip-toggle.is-on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.chip-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.field-chip-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.field-chip-add input {
+  flex: 1;
+}
+.field-multiselect .helper {
+  margin: 0;
+  font-size: 12px;
+}
 .ai-prompt-preview {
   width: 100%;
   min-height: 280px;

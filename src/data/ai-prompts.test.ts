@@ -5,11 +5,15 @@ import {
   assertPromptTagsComplete,
   choicesFor,
   extractPlaceholders,
+  fieldSpec,
   fillPromptTemplate,
   getAiPrompt,
   GLOBAL_OPTIONAL_KEYS,
   LANGUAGE_CHOICES,
+  listIncludes,
   placeholderHint,
+  SOCIAL_PLATFORMS,
+  splitList,
 } from "./ai-prompts";
 import { promptFitsInUrl, resolvePlatformHref, AI_PLATFORMS } from "../lib/ai-platforms";
 
@@ -148,6 +152,183 @@ describe("AI prompt catalog", () => {
     for (const platform of ["LinkedIn", "Instagram", "Pinterest", "Reddit"]) {
       expect(multi.template).toContain(platform);
     }
+  });
+
+  it("offers platforms as a multi-select and parses the stored value", () => {
+    const spec = fieldSpec("PLATFORM");
+    expect(spec.kind).toBe("multiselect");
+    expect(spec.allowCustom).toBe(true);
+    expect(spec.options).toEqual(SOCIAL_PLATFORMS);
+    expect(fieldSpec("DETAIL LEVEL").kind).toBe("select");
+    expect(fieldSpec("OUTPUT LANGUAGE").kind).toBe("combobox");
+    expect(fieldSpec("TOPIC").kind).toBe("text");
+
+    expect(splitList("LinkedIn, X (Twitter);Threads")).toEqual([
+      "LinkedIn",
+      "X (Twitter)",
+      "Threads",
+    ]);
+    expect(listIncludes("LinkedIn, Instagram", "Instagram")).toBe(true);
+    expect(listIncludes("LinkedIn, Instagram", "TikTok")).toBe(false);
+    expect(listIncludes("Twitter", "X (Twitter)")).toBe(true);
+    expect(listIncludes("Instagram Reels and YouTube Shorts", "YouTube")).toBe(
+      true,
+    );
+  });
+
+  it("includes briefs only for the platforms the user selected", () => {
+    const meta = getAiPrompt("ai-multi-platform-post-prompt")!;
+    const filled = fillPromptTemplate(
+      meta.template,
+      { ...meta.defaults, PLATFORM: "LinkedIn, X (Twitter)" },
+      meta.optional,
+    );
+    expect(filled).toContain("LinkedIn — 3,000-char cap");
+    expect(filled).toContain("X (Twitter) — 280 chars per post");
+    for (const dropped of [
+      "Instagram —",
+      "Facebook —",
+      "TikTok —",
+      "YouTube —",
+      "Threads —",
+      "Reddit —",
+      "Pinterest —",
+      "WhatsApp Channel —",
+    ]) {
+      expect(filled, dropped).not.toContain(dropped);
+    }
+  });
+
+  it("requires the link verbatim and per-deliverable word limits in multi-platform output", () => {
+    const meta = getAiPrompt("ai-multi-platform-post-prompt")!;
+    expect(meta.wordLimitScope).toBe("each");
+    const filled = fillPromptTemplate(
+      meta.template,
+      { ...meta.defaults, "WORD LIMIT": "220" },
+      meta.optional,
+    );
+    expect(filled).toContain("tools.ibrahimwali.com/category/ai");
+    expect(filled).toContain("verbatim and in full for every platform");
+    expect(filled).toContain("220 words per deliverable");
+    expect(filled).not.toContain("<!--");
+
+    // A casual-audience shortcut must not collapse professional posts.
+    expect(filled).toContain("ceiling, not a target");
+    expect(filled).not.toContain("short wins");
+  });
+
+  it("tells the model where to write the link, and drops the rule when blank", () => {
+    const withLink = AI_PROMPT_TOOLS.map((t) => getAiPrompt(t.slug)!).filter(
+      (m) => extractPlaceholders(m.template).includes("LINK"),
+    );
+    expect(withLink.length).toBeGreaterThanOrEqual(6);
+    for (const meta of withLink) {
+      const url = "example.com/offer";
+      const filled = fillPromptTemplate(
+        meta.template,
+        { ...meta.defaults, LINK: url },
+        meta.optional,
+      );
+      // Once as context and once as an instruction about where it belongs.
+      expect(
+        filled.split(url).length - 1,
+        meta.slug,
+      ).toBeGreaterThanOrEqual(2);
+
+      // A blank optional link removes every line that mentions it. Prompts
+      // where the link is required (a Pinterest pin destination) keep the
+      // bracket so the gap stays visible.
+      if (meta.optional?.includes("LINK")) {
+        const blank = fillPromptTemplate(
+          meta.template,
+          { ...meta.defaults, LINK: "" },
+          meta.optional,
+        );
+        expect(blank, meta.slug).not.toContain("[LINK]");
+      }
+    }
+  });
+
+  it("keeps platform rules only for the platforms selected, across the social prompts", () => {
+    const cases: [string, string, string, string][] = [
+      [
+        "ai-carousel-slides-prompt",
+        "LinkedIn",
+        "LinkedIn carousel",
+        "Instagram carousel",
+      ],
+      [
+        "ai-hashtag-strategy-prompt",
+        "Instagram, LinkedIn",
+        "Instagram hashtags",
+        "TikTok hashtags",
+      ],
+      [
+        "ai-social-bio-prompt",
+        "LinkedIn, X (Twitter), Instagram",
+        "LinkedIn bio",
+        "TikTok bio",
+      ],
+      [
+        "ai-reels-script-prompt",
+        "YouTube",
+        "YouTube Shorts packaging",
+        "TikTok packaging",
+      ],
+      [
+        "ai-social-captions-prompt",
+        "LinkedIn, X (Twitter)",
+        "LinkedIn — 3,000-char cap",
+        "TikTok —",
+      ],
+      [
+        "ai-content-calendar-prompt",
+        "LinkedIn, Instagram",
+        "LinkedIn — a text",
+        "TikTok — a short video",
+      ],
+    ];
+    for (const [slug, platform, kept, dropped] of cases) {
+      const meta = getAiPrompt(slug)!;
+      const filled = fillPromptTemplate(
+        meta.template,
+        { ...meta.defaults, PLATFORM: platform },
+        meta.optional,
+      );
+      expect(filled, slug).toContain(kept);
+      expect(filled, slug).not.toContain(dropped);
+      expect(filled, slug).not.toContain("<!--");
+    }
+  });
+
+  it("includes ad-channel limits only for the channel selected", () => {
+    const meta = getAiPrompt("ai-ad-copy-prompt")!;
+    const metaAds = fillPromptTemplate(
+      meta.template,
+      { ...meta.defaults, CHANNEL: "Meta feed" },
+      meta.optional,
+    );
+    expect(metaAds).toContain("Meta feed —");
+    expect(metaAds).not.toContain("Google Search RSA —");
+    expect(metaAds).not.toContain("LinkedIn ads —");
+  });
+
+  it("uses a single choice where a prompt takes one value, and many where it takes several", () => {
+    expect(fieldSpec("PLATFORM", "ai-community-reply-prompt").kind).toBe(
+      "combobox",
+    );
+    expect(fieldSpec("PLATFORM", "ai-multi-platform-post-prompt").kind).toBe(
+      "multiselect",
+    );
+    expect(fieldSpec("MIX", "ai-interview-questions-prompt").kind).toBe(
+      "multiselect",
+    );
+    expect(fieldSpec("FORMAT", "ai-quiz-generator-prompt").kind).toBe("select");
+    expect(fieldSpec("TYPE", "ai-mermaid-diagram-prompt").kind).toBe("select");
+    expect(fieldSpec("FORMAT", "ai-instagram-caption-prompt").kind).toBe(
+      "select",
+    );
+    expect(fieldSpec("CHANNEL", "ai-ad-copy-prompt").kind).toBe("combobox");
   });
 
   it("resolves open-in-assistant links for short prompts", () => {

@@ -13,11 +13,12 @@ export type AiPlatform = {
 };
 
 /**
- * Practical encoded-query budget for assistant deep links. Kept under the
- * ~8 KB request-line limit most providers enforce; longer prompts fall back to
- * copy-and-open.
+ * Practical encoded-query budget for assistant deep links. The binding limit
+ * is the ~8 KB request line that common front-ends (Apache 8190, nginx 8 KB)
+ * accept, so this leaves room for the longest provider base URL. Longer
+ * prompts fall back to copy-and-open.
  */
-export const AI_PROMPT_URL_LIMIT = 6000;
+export const AI_PROMPT_URL_LIMIT = 7600;
 
 export function encodePromptQuery(prompt: string) {
   return encodeURIComponent(prompt);

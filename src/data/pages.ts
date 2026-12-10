@@ -1,7 +1,7 @@
 import { TOOLS, TOOL_CATEGORIES } from "./tools";
 import { GUIDES } from "./guides";
 import { AI_PROMPT_TOOLS } from "./ai-prompts";
-export const CONTENT_DATE = "2026-12-09";
+export const CONTENT_DATE = "2026-12-10";
 const toolCount = TOOLS.length;
 const aiCount = AI_PROMPT_TOOLS.length;
 export const PAGES = [
